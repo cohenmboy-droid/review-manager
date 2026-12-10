@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Review Manager | Mike Leonard's Plumbing</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f6fa;--panel:#fff;--line:#e3e8ef;--line2:#eef2f7;--text:#0f1b2d;--muted:#5b6678;--faint:#8a94a6;
+  --blue:#1b6fe0;--blue-soft:#e8f1fd;--green:#15803d;--green-soft:#e7f6ec;--amber:#b45309;--amber-soft:#fdf3e3;
+  --red:#c2271d;--red-soft:#fdecea;--star:#f5a524;--nav:#0f1b2d;--nav2:#16263d;
+  --shadow:0 1px 2px rgba(15,27,45,.06),0 4px 14px rgba(15,27,45,.06);--r:12px
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+/* sidebar */
+.side{background:var(--nav);color:#cfd8e6;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px 18px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
+.brand .logo{background:#fff;border-radius:10px;padding:8px 10px;display:flex;width:100%;justify-content:center}
+.brand .logo img{height:34px;max-width:100%;object-fit:contain;display:block}
+.brand b{display:block;color:#fff;font-size:14px;line-height:1.2}
+.brand small{color:#8ea0bb;font-size:12px}
+.nav{padding:12px 10px;display:flex;flex-direction:column;gap:2px;flex:1}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:9px;background:none;color:#cfd8e6;cursor:pointer;text-align:left;font-weight:500}
+.nav button:hover{background:var(--nav2);color:#fff}
+.nav button.on{background:var(--blue);color:#fff}
+.nav .count{margin-left:auto;background:#e5484d;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
+.nav button.on .count{background:#fff;color:var(--blue)}
+.side-foot{padding:14px 16px;border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:#8ea0bb}
+.conn{display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#8ea0bb;flex:none}
+.dot.ok{background:#22c55e}
+/* main */
+.main{min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:16px 28px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{font-size:19px;margin:0;font-weight:700}
+.top .sub{color:var(--muted);font-size:13px}
+.top .sp{flex:1}
+.page{padding:24px 28px 60px;max-width:1500px;width:100%}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;text-decoration:none;color:var(--text)}
+.btn:hover{border-color:#c8d1de;background:#fafbfd}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:#155fc4}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{color:var(--red)}
+.btn.danger:hover{background:var(--red-soft);border-color:#f3c3be}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--line2)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn svg.i{width:16px;height:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line2)}
+.card-h h2{font-size:15px;margin:0}
+.card-h .sp{flex:1}
+.card-b{padding:16px 18px}
+.grid{display:grid;gap:18px}
+.kpis{grid-template-columns:repeat(5,1fr)}
+.kpi{padding:16px 18px}
+.kpi .l{color:var(--muted);font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:6px;line-height:1.1}
+.kpi .s{font-size:12px;color:var(--faint);margin-top:4px}
+.kpi.alert .v{color:var(--red)}
+.two{grid-template-columns:1.25fr 1fr;margin-top:18px}
+.stars{display:inline-flex;gap:1px;vertical-align:middle}
+.stars svg{width:15px;height:15px;fill:var(--star)}
+.stars svg.off{fill:#d8dee8}
+.bars .row{display:grid;grid-template-columns:52px 1fr 40px;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.bars .track{height:10px;background:var(--line2);border-radius:99px;overflow:hidden}
+.bars .fill{height:100%;background:var(--star);border-radius:99px}
+.bars .row button{all:unset;cursor:pointer;color:var(--muted)}
+.bars .row button:hover{color:var(--blue);text-decoration:underline}
+.mini{display:flex;flex-direction:column}
+.mini-item{display:flex;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line2);cursor:pointer;align-items:flex-start}
+.mini-item:last-child{border-bottom:0}
+.mini-item:hover{background:#f8fafd}
+.mini-item p{margin:3px 0 0;color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:14px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.empty{padding:34px 20px;text-align:center;color:var(--muted)}
+.empty svg.i{width:34px;height:34px;color:#b5c0d0;margin-bottom:6px}
+.chart{width:100%;height:210px;display:block}
+.chart text{font-size:11px;fill:var(--faint);font-family:Inter,sans-serif}
+.act{font-size:13px}
+.act div{display:flex;gap:10px;padding:9px 18px;border-bottom:1px solid var(--line2)}
+.act div:last-child{border:0}
+.act time{color:var(--faint);white-space:nowrap;font-size:12px;margin-left:auto}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--line2);color:var(--muted);white-space:nowrap}
+.pill.need{background:var(--red-soft);color:var(--red)}
+.pill.done{background:var(--green-soft);color:var(--green)}
+.pill.draft{background:var(--amber-soft);color:var(--amber)}
+.pill.src{background:var(--blue-soft);color:var(--blue)}
+.pill.tag{background:#f1edfd;color:#6941c6}
+/* inbox */
+.inbox{display:grid;grid-template-columns:minmax(330px,430px) 1fr;gap:18px;align-items:start}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.search{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:0 11px}
+.search input{border:0;outline:0;padding:9px 0;width:100%;background:none}
+.search svg.i{color:var(--faint);width:16px;height:16px}
+select.f,input.f,textarea.f{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px;outline:0}
+select.f:focus,input.f:focus,textarea.f:focus,.search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(27,111,224,.15)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button.on{color:var(--blue);border-color:var(--blue)}
+.tabs .n{font-size:11px;background:var(--line2);border-radius:99px;padding:1px 7px;margin-left:5px}
+.tabs button.on .n{background:var(--blue-soft)}
+.list{max-height:calc(100vh - 250px);overflow:auto}
+.item{display:flex;gap:11px;padding:13px 14px;border-bottom:1px solid var(--line2);cursor:pointer;position:relative}
+.item:hover{background:#f8fafd}
+.item.sel{background:var(--blue-soft)}
+.item.unread::before{content:"";position:absolute;left:4px;top:24px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.item.unread .nm{font-weight:700}
+.item .body{min-width:0;flex:1}
+.item .l1{display:flex;align-items:center;gap:8px}
+.item .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .dt{margin-left:auto;color:var(--faint);font-size:12px;white-space:nowrap}
+.item p{margin:4px 0 6px;color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.item input[type=checkbox]{margin-top:10px;accent-color:var(--blue)}
+.flag{color:var(--red)}
+.bulk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 14px;background:var(--blue-soft);border-bottom:1px solid var(--line)}
+.bulk b{margin-right:6px;font-size:13px}
+.detail{position:sticky;top:84px}
+.d-head{display:flex;gap:14px;padding:20px 22px;border-bottom:1px solid var(--line2);align-items:flex-start}
+.d-head .av{width:46px;height:46px;font-size:17px}
+.d-head h3{margin:0;font-size:17px}
+.d-head .sub{color:var(--muted);font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px}
+.d-tools{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.d-body{padding:18px 22px}
+.quote{font-size:15px;line-height:1.65;white-space:pre-wrap;margin:0 0 14px}
+.quote.none{color:var(--faint);font-style:italic}
+.d-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.tagx{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 9px;border-radius:999px;background:#f1edfd;color:#6941c6;font-size:12px;font-weight:600}
+.tagx button{border:0;background:none;color:inherit;cursor:pointer;padding:0 3px;font-size:14px;line-height:1}
+.addtag{border:1px dashed #c8d1de;border-radius:999px;padding:2px 10px;font-size:12px;width:110px;outline:0}
+.sec{border-top:1px solid var(--line2);padding:18px 22px}
+.sec h4{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.posted{background:var(--green-soft);border:1px solid #c5e9d2;border-radius:10px;padding:13px 15px}
+.posted .h{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--green);font-size:13px;margin-bottom:6px}
+.posted .h .sp{flex:1}
+.posted p{margin:0;white-space:pre-wrap}
+.composer textarea{width:100%;min-height:150px;resize:vertical;line-height:1.55}
+.comp-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.comp-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.comp-foot .sp{flex:1}
+.chars{font-size:12px;color:var(--faint)}
+.hint{font-size:12.5px;color:var(--muted);background:#f7f9fc;border:1px solid var(--line2);border-radius:9px;padding:9px 12px;margin-top:10px}
+.note{background:#fffbeb;border:1px solid #f6e3b4;border-radius:9px;padding:9px 12px;margin-bottom:8px;font-size:13px}
+.note small{display:block;color:var(--faint);font-size:11.5px;margin-top:3px}
+.note-add{display:flex;gap:8px}
+.note-add input{flex:1}
+/* templates & forms */
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.tpl{display:flex;flex-direction:column}
+.tpl .card-b{flex:1;white-space:pre-wrap;color:var(--muted);font-size:13.5px}
+.tpl .foot{display:flex;gap:6px;padding:12px 18px;border-top:1px solid var(--line2);align-items:center}
+.tpl .foot .sp{flex:1}
+label.fl{display:block;font-weight:600;font-size:13px;margin:0 0 5px}
+.field{margin-bottom:14px}
+.field .f{width:100%}
+.field small{color:var(--faint);font-size:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.setgrid{grid-template-columns:1fr 1fr;align-items:start}
+.steps{margin:0;padding-left:20px;color:var(--muted)}
+.steps li{margin-bottom:7px}
+code{background:var(--line2);padding:1px 6px;border-radius:5px;font-size:12.5px}
+.copybox{display:flex;gap:8px}
+.copybox input{flex:1}
+.msg{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line2);border-radius:10px;padding:12px 14px;font-size:13.5px;margin-bottom:10px}
+.qr{width:180px;height:180px;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}
+/* modal + toast */
+.modal-bg{position:fixed;inset:0;background:rgba(15,27,45,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:14px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal .card-h{position:sticky;top:0;background:#fff;z-index:1}
+.modal .foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--line2)}
+.starpick{display:flex;gap:4px}
+.starpick button{border:0;background:none;padding:2px;cursor:pointer}
+.starpick svg{width:28px;height:28px;fill:#d8dee8}
+.starpick svg.on{fill:var(--star)}
+.toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{background:var(--nav);color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:500;display:flex;gap:9px;align-items:center;animation:in .2s ease}
+.toast.err{background:var(--red)}
+@keyframes in{from{transform:translateY(8px);opacity:0}}
+.kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--muted);background:#fff}
+.back{display:none}
+@media (max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;bottom:0;top:auto;height:auto;width:100%;z-index:20;flex-direction:row}
+  .brand,.side-foot{display:none}
+  .nav{flex-direction:row;padding:6px;justify-content:space-around}
+  .nav button{flex-direction:column;gap:2px;font-size:10.5px;padding:7px 4px;align-items:center;position:relative}
+  .nav .count{position:absolute;top:1px;right:calc(50% - 22px);margin:0;font-size:10px;padding:0 5px}
+  .top{padding:12px 16px}
+  .top .sub{display:none}
+  .page{padding:16px 14px 100px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .inbox{grid-template-columns:1fr}
+  .list{max-height:none}
+  .detail{display:none;position:fixed;inset:0;z-index:30;overflow:auto;border-radius:0;top:0}
+  .inbox.open .detail{display:block}
+  .back{display:inline-flex}
+  .setgrid,.row2{grid-template-columns:1fr}
+  .d-head{flex-wrap:wrap}
+  .d-tools{margin-left:0;justify-content:flex-start;width:100%}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+  <symbol id="i-tpl" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-get" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol>
+  <symbol id="i-arch" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9M10 13h4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo"><img src="logo.png" alt=""></span><div><b>Review Manager</b><small>Mike Leonard's Plumbing</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot"><div class="conn"><span class="dot" id="connDot"></span><span id="connTxt">Google not connected</span></div></div>
+  </aside>
+  <div class="main">
+    <header class="top"><div><h1 id="title">Dashboard</h1><div class="sub" id="subtitle"></div></div><div class="sp"></div><div id="topActions" style="display:flex;gap:8px"></div></header>
+    <main class="page" id="page"></main>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<div id="modalRoot"></div>
+
+<script>
+"use strict";
+/* ============ constants ============ */
+const KEY = 'mlrm.v1';
+const PHONE = '(717) 533-4499';
+const PLACE_ID = 'ChIJXbakSUe7yIkR-rNv067-s7U';
+const WRITE_LINK = 'https://search.google.com/local/writereview?placeid=' + PLACE_ID;
+const GBP_REVIEWS = 'https://business.google.com/reviews';
+const MAPS_LINK = 'https://www.google.com/maps?cid=13093088568521241594';
+const SOURCES = ['Google', 'Facebook', 'Yelp', 'Angi', 'Nextdoor', 'BBB', 'Other'];
+const SCOPE = 'https://www.googleapis.com/auth/business.manage';
+const STAR_NUM = {ONE:1, TWO:2, THREE:3, FOUR:4, FIVE:5};
+const COLORS = ['#1b6fe0','#15803d','#b45309','#7c3aed','#0e7490','#be185d','#4d7c0f','#c2410c'];
+const SERVICES = [
+  [/water heater|hot water|tankless/i, 'water heater'], [/drain|clog/i, 'drain'], [/sewer|camera/i, 'sewer line'],
+  [/leak/i, 'leak'], [/well\b|well pump|well water/i, 'well system'], [/backflow/i, 'backflow test'],
+  [/toilet/i, 'toilet'], [/faucet|sink/i, 'faucet'], [/jett/i, 'hydro jetting'], [/softener|treatment|filter/i, 'water treatment'],
+  [/sump/i, 'sump pump'], [/pipe|burst|frozen/i, 'pipe repair']
+];
+
+/* ============ state ============ */
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const nowISO = () => new Date().toISOString();
+
+function seed() {
+  const real = [
+    ['Lori H.', "THANK YOU to Brandon! Our water heater died tonight (Friday night), and Brandon was here within 25 minutes to install a new one! Beautiful job! Super guy! Highly recommend!"],
+    ['Bill S.', "Lucas Hellenthal from Mike Leonard's Plumbing & Drain Cleaning diagnosed the actual problem and had it corrected within 35 minutes. Totally professional and extremely knowledgeable. I will definitely call these folks again."],
+    ['Carrie C.', "We've called Mike Leonard's Plumbing & Drain Cleaning for all our plumbing needs over the past 25 years. Today, Lance fixed our problem within 2 or 3 hours of our initial call. Thanks for always making our day better!"],
+    ['Gayle B.', "I'm VERY impressed! Technician was on time, extremely knowledgeable, had great communication, and fully explained EVERYTHING. Lucas was not only helpful but he was very professional and proud of this company."],
+    ['Ed U.', "Fast, competent service. Sam was very polite and informative. Mike Leonard's Plumbing & Drain Cleaning always comes through when you need them."],
+    ['Kurt B.', "Brandon and his apprentice did a great job handling my latest plumbing issues! They explained the work clearly and worked thoroughly! A+."]
+  ];
+  return {
+    reviews: real.map(([author, text]) => mkReview({author, text, rating:5, source:'Google', date:null, tags:['website'], read:false})),
+    templates: [
+      {id:uid(), name:'5-star thank you', uses:0, text:"Hi {first_name}, thank you so much for the 5-star review! We're so glad {tech} could take care of you. As a family-owned business since 1992, reviews like yours mean the world to us. We're here whenever you need us!\n\n{signature}"},
+      {id:uid(), name:'Technician shout-out', uses:0, text:"Thank you, {first_name}! We'll make sure {tech} sees this. Our team works hard to show up on time, explain everything, and treat every home like their own, and it's great to hear that came through.\n\n{signature}"},
+      {id:uid(), name:'Loyal customer', uses:0, text:"{first_name}, thank you for trusting us with your plumbing all these years! Customers like you are the reason we love what we do. We appreciate you, and we'll be here next time you need us.\n\n{signature}"},
+      {id:uid(), name:'Rating only (no comment)', uses:0, text:"Thank you for the {rating}-star rating, {first_name}! We appreciate you choosing Mike Leonard's Plumbing & Drain Cleaning.\n\n{signature}"},
+      {id:uid(), name:'Mixed review: room to improve', uses:0, text:"Hi {first_name}, thank you for the honest feedback. We're glad we could help, and we're sorry part of the experience fell short. We'd love to hear more so we can do better. Please give us a call at {phone} and ask for Christie.\n\n{signature}"},
+      {id:uid(), name:'Unhappy customer: take it offline', uses:0, text:"Hi {first_name}, we're truly sorry to hear about your experience. This isn't the standard we hold ourselves to, and we want to make it right. Please call us directly at {phone} and ask for Christie so we can look into this personally.\n\n{signature}"}
+    ],
+    settings: {
+      business: "Mike Leonard's Plumbing & Drain Cleaning",
+      signature: "Christie & the Mike Leonard's Plumbing team",
+      reviewLink: WRITE_LINK,
+      team: ['Christie', 'Mike'],
+      techs: ['Brandon', 'Lucas', 'Lance', 'Sam'],
+      me: 'Christie',
+      clientId: '', account: '', location: '', locationTitle: '',
+      autoSync: 15, notify: false, lastSync: null
+    },
+    activity: [{t:nowISO(), msg:'Review Manager set up with 6 reviews from your website'}]
+  };
+}
+function mkReview(o) {
+  return Object.assign({id:uid(), source:'Google', author:'Anonymous', rating:5, text:'', date:nowISO(), reply:null, draft:'',
+    flagged:false, archived:false, read:false, tags:[], assignee:'', notes:[], gname:'', photo:'', added:nowISO()}, o);
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || !Array.isArray(S.reviews)) S = seed();
+S.settings = Object.assign(seed().settings, S.settings || {});
+let saveT;
+function save(now) {
+  clearTimeout(saveT);
+  const w = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save: browser storage is full', true); } };
+  now ? w() : (saveT = setTimeout(w, 250));
+}
+function log(msg) { S.activity.unshift({t:nowISO(), msg}); S.activity = S.activity.slice(0, 80); }
+
+/* UI state (not saved) */
+const U = {view:'dashboard', tab:'needs', q:'', rating:'', source:'', assignee:'', sort:'new', sel:null, checked:new Set(), sugg:0, mobileOpen:false};
+
+/* ============ helpers ============ */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic = (n, c='i') => `<svg class="${c}"><use href="#i-${n}"/></svg>`;
+const stars = (n, size) => `<span class="stars"${size ? ` style="--s:${size}px"` : ''}>${[1,2,3,4,5].map(i => `<svg class="${i <= n ? '' : 'off'}"><use href="#star"/></svg>`).join('')}</span>`;
+const firstName = a => { const f = String(a || '').trim().split(/\s+/)[0] || 'there'; return /^(a google user|anonymous)$/i.test(a) ? 'there' : f; };
+const initials = a => (String(a || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
+const colorFor = a => COLORS[[...String(a)].reduce((h, c) => h + c.charCodeAt(0), 0) % COLORS.length];
+const avatar = r => r.photo ? `<span class="av"><img src="${esc(r.photo)}" alt="" referrerpolicy="no-referrer"></span>` : `<span class="av" style="background:${colorFor(r.author)}">${esc(initials(r.author))}</span>`;
+function fmtDate(iso, long) {
+  if (!iso) return 'Date unknown';
+  const d = new Date(iso), diff = (Date.now() - d) / 864e5;
+  if (!long && diff < 1 && diff >= 0) { const h = Math.floor(diff * 24); return h < 1 ? 'Just now' : h + 'h ago'; }
+  if (!long && diff < 7 && diff >= 0) return Math.floor(diff) + 'd ago';
+  return d.toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+}
+const needsReply = r => !r.archived && !r.reply;
+const active = () => S.reviews.filter(r => !r.archived);
+const byId = id => S.reviews.find(r => r.id === id);
+function toast(msg, err) {
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : '');
+  t.innerHTML = (err ? '' : ic('check')) + `<span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), err ? 6000 : 3200);
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; }
+}
+function detectTech(text) {
+  const found = S.settings.techs.filter(t => new RegExp('\\b' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(text || ''));
+  return found.length ? (found.length === 1 ? found[0] : found.slice(0, -1).join(', ') + ' and ' + found.at(-1)) : '';
+}
+function detectService(text) { for (const [re, s] of SERVICES) if (re.test(text || '')) return s; return ''; }
+function fill(tpl, r) {
+  const tech = detectTech(r.text);
+  return tpl.replace(/\{first_name\}/g, firstName(r.author)).replace(/\{name\}/g, r.author)
+    .replace(/\{tech\}/g, tech || 'our team').replace(/\{service\}/g, detectService(r.text) || 'plumbing')
+    .replace(/\{business\}/g, S.settings.business).replace(/\{signature\}/g, '- ' + S.settings.signature)
+    .replace(/\{phone\}/g, PHONE).replace(/\{rating\}/g, r.rating);
+}
+function suggest(r, n) {
+  const fn = firstName(r.author), tech = detectTech(r.text), svc = detectService(r.text), t = r.text || '';
+  const sig = '- ' + S.settings.signature;
+  const long = /years|always|every time|again|for all our/i.test(t);
+  const fast = /fast|quick|within|minutes|same day|promptly|on time/i.test(t);
+  let opts;
+  if (r.rating >= 4) {
+    const techLine = tech ? [`We'll be sure to pass your kind words along to ${tech}.`, `${tech} will be thrilled to hear this!`, `It's great to hear ${tech} took such good care of you.`] : ['Our whole team will be happy to hear this.', "We're so glad our team could help.", 'Thank you for trusting our team.'];
+    const svcLine = svc ? ` Nobody wants ${/^[aeiou]/.test(svc) ? 'an' : 'a'} ${svc} problem, and we're glad we could get it taken care of for you.` : '';
+    const extra = fast ? ' We know plumbing problems never come at a good time, so getting there quickly matters to us.' : long ? ' Customers like you who trust us year after year are the reason we love what we do.' : '';
+    opts = [
+      `Hi ${fn}, thank you so much for the ${r.rating}-star review! ${techLine[0]}${svcLine}${extra}\n\n${sig}`,
+      `Thank you, ${fn}! ${techLine[1]}${extra} We appreciate you supporting a local, family-owned business.\n\n${sig}`,
+      `${fn}, we really appreciate you taking the time to leave a review. ${techLine[2]}${svcLine} We're here whenever you need us!\n\n${sig}`
+    ];
+    if (!t.trim()) opts = [`Thank you for the ${r.rating}-star rating, ${fn}! We appreciate you choosing ${S.settings.business}.\n\n${sig}`, `Thanks so much, ${fn}! We're glad we could help and we're here whenever you need us.\n\n${sig}`];
+  } else if (r.rating === 3) {
+    opts = [
+      `Hi ${fn}, thank you for the honest feedback. We're glad we could help${svc ? ' with your ' + svc : ''}, and we're sorry the experience wasn't a 5-star one. We'd like to hear more so we can improve. Please call us at ${PHONE} and ask for Christie.\n\n${sig}`,
+      `Thanks for letting us know, ${fn}. We always want to get better, and we'd appreciate the chance to talk through what we could have done differently. You can reach Christie at ${PHONE}.\n\n${sig}`
+    ];
+  } else {
+    opts = [
+      `Hi ${fn}, we're truly sorry to hear about your experience. This isn't the standard we hold ourselves to, and we want to make it right. Please call us at ${PHONE} and ask for Christie so we can look into this personally.\n\n${sig}`,
+      `${fn}, thank you for bringing this to our attention, and we apologize. We take every concern seriously and would like the chance to resolve this with you directly. Please reach out to Christie at ${PHONE}.\n\n${sig}`,
+      `We're sorry, ${fn}. We'd like to understand what happened and make it right. Please give us a call at ${PHONE} so we can talk with you directly.\n\n${sig}`
+    ];
+  }
+  return opts[n % opts.length];
+}
+
+/* ============ Google Business Profile API ============ */
+const G = {token:null, exp:0, client:null, pending:null};
+function loadGIS() {
+  if (window.google?.accounts?.oauth2) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = res; s.onerror = () => rej(new Error('Could not load Google sign-in')); document.head.appendChild(s); });
+}
+async function getToken(interactive) {
+  if (G.token && Date.now() < G.exp - 60000) return G.token;
+  if (!S.settings.clientId) throw new Error('Add your Google OAuth Client ID in Settings first');
+  await loadGIS();
+  return new Promise((res, rej) => {
+    G.client = google.accounts.oauth2.initTokenClient({client_id:S.settings.clientId, scope:SCOPE,
+      callback: r => { if (r.error) return rej(new Error(r.error_description || r.error)); G.token = r.access_token; G.exp = Date.now() + (r.expires_in || 3600) * 1000; updateConn(); res(G.token); },
+      error_callback: e => rej(new Error(e.message || e.type || 'Google sign-in was closed'))});
+    G.client.requestAccessToken({prompt: interactive ? 'consent' : ''});
+  });
+}
+async function gfetch(url, opts = {}) {
+  const tok = await getToken(false);
+  const r = await fetch(url, Object.assign({}, opts, {headers:Object.assign({'Authorization':'Bearer ' + tok, 'Content-Type':'application/json'}, opts.headers || {})}));
+  if (r.status === 401) { G.token = null; updateConn(); throw new Error('Google sign-in expired. Click Connect again.'); }
+  const body = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const m = body.error?.message || ('Google returned error ' + r.status);
+    throw new Error(r.status === 403 || r.status === 429 && /quota/i.test(m) ? m + ' (Your Google Cloud project may still need Business Profile API access approved. See Settings.)' : m);
+  }
+  return body;
+}
+async function listLocations() {
+  const accts = await gfetch('https://mybusinessaccountmanagement.googleapis.com/v1/accounts');
+  const out = [];
+  for (const a of accts.accounts || []) {
+    let tok = '';
+    do {
+      const l = await gfetch(`https://mybusinessbusinessinformation.googleapis.com/v1/${a.name}/locations?readMask=name,title,storefrontAddress&pageSize=100${tok ? '&pageToken=' + tok : ''}`);
+      (l.locations || []).forEach(x => out.push({account:a.name, location:x.name, title:x.title, addr:(x.storefrontAddress?.locality || '') + (x.storefrontAddress?.administrativeArea ? ', ' + x.storefrontAddress.administrativeArea : '')}));
+      tok = l.nextPageToken;
+    } while (tok);
+  }
+  return out;
+}
+let syncing = false;
+async function syncGoogle(quiet) {
+  const st = S.settings;
+  if (!st.account || !st.location) { if (!quiet) toast('Connect Google and choose your business in Settings first', true); return; }
+  if (syncing) return; syncing = true; setSyncBtn(true);
+  try {
+    let tok = '', added = 0, updated = 0;
+    do {
+      const d = await gfetch(`https://mybusiness.googleapis.com/v4/${st.account}/${st.location}/reviews?pageSize=50&orderBy=updateTime%20desc${tok ? '&pageToken=' + tok : ''}`);
+      for (const g of d.reviews || []) {
+        const name = g.name || `${st.account}/${st.location}/reviews/${g.reviewId}`;
+        let r = S.reviews.find(x => x.gname === name);
+        const reply = g.reviewReply ? {text:g.reviewReply.comment, date:g.reviewReply.updateTime, posted:true, by:'Google'} : null;
+        const fields = {author:g.reviewer?.displayName || 'A Google user', photo:g.reviewer?.profilePhotoUrl || '', rating:STAR_NUM[g.starRating] || 0, text:g.comment || '', date:g.createTime};
+        if (!r) {
+          // match a manually-added copy of the same review, so it isn't duplicated
+          r = S.reviews.find(x => !x.gname && x.source === 'Google' && firstName(x.author).toLowerCase() === firstName(fields.author).toLowerCase() && x.text.trim() && x.text.trim().slice(0, 40) === fields.text.trim().slice(0, 40));
+          if (r) { Object.assign(r, fields, {gname:name, reply:reply || r.reply}); updated++; }
+          else { S.reviews.push(mkReview(Object.assign(fields, {gname:name, source:'Google', reply}))); added++; }
+        } else {
+          const changed = r.text !== fields.text || r.rating !== fields.rating || (reply?.text || '') !== (r.reply?.text || '');
+          Object.assign(r, fields); r.reply = reply;
+          if (changed) { r.read = false; updated++; }
+        }
+      }
+      tok = d.nextPageToken;
+    } while (tok);
+    st.lastSync = nowISO();
+    if (added) { log(`${added} new Google review${added > 1 ? 's' : ''} synced`); notifyNew(added); }
+    save(true); render();
+    if (!quiet || added) toast(added ? `${added} new review${added > 1 ? 's' : ''} from Google` : updated ? `Synced. ${updated} review${updated > 1 ? 's' : ''} updated` : 'Synced. No new reviews');
+  } catch (e) { if (!quiet) toast(e.message, true); }
+  finally { syncing = false; setSyncBtn(false); }
+}
+function notifyNew(n) {
+  if (S.settings.notify && 'Notification' in window && Notification.permission === 'granted') {
+    new Notification('New review' + (n > 1 ? 's' : ''), {body:`${n} new Google review${n > 1 ? 's' : ''} waiting for a reply`, icon:'logo.png'});
+  }
+}
+function setSyncBtn(on) { document.querySelectorAll('[data-act=sync]').forEach(b => { b.disabled = on; b.lastChild.textContent = on ? ' Syncing…' : ' Sync Google'; }); }
+function updateConn() {
+  const st = S.settings, live = !!(G.token && Date.now() < G.exp);
+  $('#connDot').className = 'dot' + (live ? ' ok' : '');
+  $('#connTxt').textContent = st.location ? (live ? 'Google connected' : 'Google: sign in to sync') : 'Google not connected';
+}
+setInterval(() => { const m = +S.settings.autoSync; if (m && G.token && Date.now() < G.exp && S.settings.location && Date.now() - new Date(S.settings.lastSync || 0) > m * 60000) syncGoogle(true); }, 30000);
+
+/* ============ reply actions ============ */
+async function postReply(r, text) {
+  text = text.trim();
+  if (!text) return toast('Write a reply first', true);
+  if (text.length > 4096) return toast('Google replies can be up to 4,096 characters', true);
+  if (r.gname && S.settings.location) {
+    try {
+      await gfetch(`https://mybusiness.googleapis.com/v4/${r.gname}/reply`, {method:'PUT', body:JSON.stringify({comment:text})});
+      r.reply = {text, date:nowISO(), posted:true, by:S.settings.me}; r.draft = ''; r.read = true;
+      log(`${S.settings.me} replied to ${r.author} on Google`); save(true); render(); toast('Reply posted to Google');
+    } catch (e) { toast(e.message, true); }
+    return;
+  }
+  // No API connection: copy the reply, open the right page, and record it
+  await copy(text);
+  const url = r.source === 'Google' ? GBP_REVIEWS : r.source === 'Facebook' ? 'https://www.facebook.com/116205995069353/reviews' : '';
+  if (url) window.open(url, '_blank', 'noopener');
+  r.reply = {text, date:nowISO(), posted:false, by:S.settings.me}; r.draft = ''; r.read = true;
+  log(`${S.settings.me} replied to ${r.author} (${r.source})`); save(true); render();
+  toast(url ? `Reply copied. Paste it on ${r.source} in the tab that just opened` : 'Reply copied and marked as replied');
+}
+async function deleteReply(r) {
+  if (!confirm('Remove this reply?' + (r.gname && r.reply?.posted && S.settings.location ? ' It will also be deleted from Google.' : ''))) return;
+  if (r.gname && r.reply?.posted && S.settings.location) {
+    try { await gfetch(`https://mybusiness.googleapis.com/v4/${r.gname}/reply`, {method:'DELETE'}); }
+    catch (e) { return toast(e.message, true); }
+  }
+  r.draft = r.reply.text; r.reply = null; log(`Reply to ${r.author} removed`); save(true); render(); toast('Reply removed. It is back in your drafts');
+}
+
+/* ============ rendering ============ */
+const VIEWS = {
+  dashboard:{label:'Dashboard', icon:'dash'}, reviews:{label:'Reviews', icon:'inbox'}, templates:{label:'Templates', icon:'tpl'},
+  request:{label:'Get Reviews', icon:'get'}, settings:{label:'Settings', icon:'set'}
+};
+function render() {
+  const need = S.reviews.filter(needsReply).length;
+  $('#nav').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button data-view="${k}" class="${U.view === k ? 'on' : ''}">${ic(v.icon)}<span>${v.label}</span>${k === 'reviews' && need ? `<span class="count">${need}</span>` : ''}</button>`).join('');
+  document.title = (need ? `(${need}) ` : '') + 'Review Manager | Mike Leonard\'s Plumbing';
+  $('#title').textContent = VIEWS[U.view].label;
+  const syncBtn = S.settings.location ? `<button class="btn" data-act="sync">${ic('sync')}<span> Sync Google</span></button>` : '';
+  $('#topActions').innerHTML = U.view === 'templates' ? `<button class="btn pri" data-act="newTpl">${ic('plus')}New template</button>`
+    : U.view === 'settings' || U.view === 'request' ? '' : `${syncBtn}<button class="btn pri" data-act="add">${ic('plus')}Add review</button>`;
+  const subs = {dashboard:`${active().length} reviews · ${need} need a reply`, reviews:'Read, reply to, and organize every review', templates:'Saved replies you can drop into any review', request:'Make it easy for happy customers to leave a review', settings:'Business details, Google connection, and your data'};
+  $('#subtitle').textContent = subs[U.view];
+  ({dashboard:renderDash, reviews:renderReviews, templates:renderTemplates, request:renderRequest, settings:renderSettings})[U.view]();
+  updateConn();
+}
+
+function renderDash() {
+  const a = active(), rated = a.filter(r => r.rating), n = rated.length;
+  const avg = n ? rated.reduce((s, r) => s + r.rating, 0) / n : 0;
+  const need = a.filter(needsReply);
+  const replied = a.filter(r => r.reply);
+  const times = replied.filter(r => r.date && r.reply.date).map(r => (new Date(r.reply.date) - new Date(r.date)) / 864e5).filter(x => x >= 0);
+  const avgT = times.length ? times.reduce((s, x) => s + x, 0) / times.length : null;
+  const month = a.filter(r => r.date && Date.now() - new Date(r.date) < 30 * 864e5).length;
+  const dist = [5,4,3,2,1].map(s => [s, rated.filter(r => r.rating === s).length]);
+  const srcs = SOURCES.map(s => [s, a.filter(r => r.source === s).length]).filter(x => x[1]);
+  // 12 month volume
+  const months = []; const d0 = new Date(); d0.setDate(1);
+  for (let i = 11; i >= 0; i--) { const d = new Date(d0.getFullYear(), d0.getMonth() - i, 1); months.push({k:d.getFullYear() + '-' + d.getMonth(), l:d.toLocaleDateString(undefined, {month:'short'}), c:0, s:0}); }
+  a.forEach(r => { if (!r.date) return; const d = new Date(r.date), m = months.find(x => x.k === d.getFullYear() + '-' + d.getMonth()); if (m) { m.c++; m.s += r.rating; } });
+  const max = Math.max(1, ...months.map(m => m.c)), W = 600, H = 210, bw = W / 12;
+  const chart = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${months.map((m, i) => {
+    const h = m.c / max * (H - 50), x = i * bw + bw * .2, y = H - 24 - h;
+    return `<rect x="${x}" y="${y}" width="${bw * .6}" height="${Math.max(h, m.c ? 2 : 0)}" rx="4" fill="${m.c ? '#1b6fe0' : '#e3e8ef'}"><title>${m.l}: ${m.c} review${m.c === 1 ? '' : 's'}${m.c ? ', avg ' + (m.s / m.c).toFixed(1) + '★' : ''}</title></rect>${m.c ? `<text x="${x + bw * .3}" y="${y - 6}" text-anchor="middle" style="fill:#0f1b2d;font-weight:600">${m.c}</text>` : ''}<text x="${x + bw * .3}" y="${H - 6}" text-anchor="middle">${m.l}</text>`;
+  }).join('')}<line x1="0" x2="${W}" y1="${H - 24}" y2="${H - 24}" stroke="#e3e8ef"/></svg>`;
+  const undated = a.filter(r => !r.date).length;
+  $('#page').innerHTML = `
+  <div class="grid kpis">
+    <div class="card kpi"><div class="l">${ic('spark')}Average rating</div><div class="v">${n ? avg.toFixed(1) : '–'}</div><div class="s">${stars(Math.round(avg))} &nbsp;${n} rating${n === 1 ? '' : 's'}</div></div>
+    <div class="card kpi ${need.length ? 'alert' : ''}" style="cursor:pointer" data-go="needs"><div class="l">${ic('inbox')}Need a reply</div><div class="v">${need.length}</div><div class="s">${need.length ? 'Click to start replying' : 'All caught up 🎉'}</div></div>
+    <div class="card kpi"><div class="l">${ic('check')}Response rate</div><div class="v">${a.length ? Math.round(replied.length / a.length * 100) : 0}%</div><div class="s">${replied.length} of ${a.length} answered</div></div>
+    <div class="card kpi"><div class="l">${ic('sync')}Avg. response time</div><div class="v">${avgT === null ? '–' : avgT < 1 ? Math.max(1, Math.round(avgT * 24)) + 'h' : avgT.toFixed(1) + 'd'}</div><div class="s">${avgT === null ? 'Shows once dated reviews are answered' : 'Review posted → reply'}</div></div>
+    <div class="card kpi"><div class="l">${ic('plus')}Last 30 days</div><div class="v">${month}</div><div class="s">new review${month === 1 ? '' : 's'}</div></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><div class="card-h"><h2>Needs your reply</h2><span class="pill need">${need.length}</span><span class="sp"></span><button class="btn sm" data-go="needs">Open inbox</button></div>
+      <div class="mini">${need.length ? need.sort(sortFn('new')).slice(0, 6).map(r => `<div class="mini-item" data-open="${r.id}">${avatar(r)}<div style="min-width:0;flex:1"><div style="display:flex;gap:8px;align-items:center"><b>${esc(r.author)}</b>${stars(r.rating)}<span class="pill src">${r.source}</span><span style="margin-left:auto;color:var(--faint);font-size:12px">${fmtDate(r.date)}</span></div><p>${esc(r.text) || '<i>No comment, rating only</i>'}</p></div></div>`).join('')
+        : `<div class="empty">${ic('check')}<div><b>You're all caught up.</b><br>Every review has a reply.</div></div>`}</div></div>
+    <div class="card"><div class="card-h"><h2>Rating breakdown</h2></div><div class="card-b bars">
+      ${dist.map(([s, c]) => `<div class="row"><button data-rating="${s}">${s} star${s > 1 ? 's' : ''}</button><div class="track"><div class="fill" style="width:${n ? c / n * 100 : 0}%"></div></div><span style="text-align:right;font-weight:600">${c}</span></div>`).join('')}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px">${srcs.map(([s, c]) => `<span class="pill src">${s}: ${c}</span>`).join('')}</div>
+    </div></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><div class="card-h"><h2>Reviews per month</h2><span class="sp"></span><span style="color:var(--faint);font-size:12px">${undated ? undated + ' without a date not shown' : 'Last 12 months'}</span></div><div class="card-b">${chart}</div></div>
+    <div class="card"><div class="card-h"><h2>Recent activity</h2></div><div class="act">${S.activity.slice(0, 8).map(x => `<div><span>${esc(x.msg)}</span><time>${fmtDate(x.t)}</time></div>`).join('') || '<div>No activity yet</div>'}</div></div>
+  </div>`;
+}
+
+function sortFn(k) {
+  const t = r => r.date ? new Date(r.date).getTime() : new Date(r.added).getTime() - 1e13;
+  return {new:(a, b) => t(b) - t(a), old:(a, b) => t(a) - t(b), high:(a, b) => b.rating - a.rating || t(b) - t(a), low:(a, b) => a.rating - b.rating || t(b) - t(a)}[k];
+}
+function filtered() {
+  const q = U.q.trim().toLowerCase();
+  return S.reviews.filter(r => {
+    if (U.tab === 'needs' && !needsReply(r)) return false;
+    if (U.tab === 'all' && r.archived) return false;
+    if (U.tab === 'replied' && (!r.reply || r.archived)) return false;
+    if (U.tab === 'drafts' && (!r.draft?.trim() || r.reply || r.archived)) return false;
+    if (U.tab === 'flagged' && (!r.flagged || r.archived)) return false;
+    if (U.tab === 'archived' && !r.archived) return false;
+    if (U.rating && r.rating !== +U.rating) return false;
+    if (U.source && r.source !== U.source) return false;
+    if (U.assignee && (U.assignee === '_none' ? r.assignee : r.assignee !== U.assignee)) return false;
+    if (q && !(r.author + ' ' + r.text + ' ' + (r.reply?.text || '') + ' ' + r.tags.join(' ') + ' ' + r.notes.map(n => n.text).join(' ')).toLowerCase().includes(q)) return false;
+    return true;
+  }).sort(sortFn(U.sort));
+}
+function renderReviews() {
+  const counts = {
+    needs:S.reviews.filter(needsReply).length, all:active().length, drafts:S.reviews.filter(r => r.draft?.trim() && !r.reply && !r.archived).length,
+    replied:S.reviews.filter(r => r.reply && !r.archived).length, flagged:S.reviews.filter(r => r.flagged && !r.archived).length, archived:S.reviews.filter(r => r.archived).length
+  };
+  const tabs = [['needs', 'Needs reply'], ['all', 'All'], ['drafts', 'Drafts'], ['replied', 'Replied'], ['flagged', 'Flagged'], ['archived', 'Archived']];
+  const list = filtered();
+  if (U.sel && !list.find(r => r.id === U.sel) && !byId(U.sel)) U.sel = null;
+  if (!U.sel && list.length && innerWidth > 900) U.sel = list[0].id;
+  [...U.checked].forEach(id => { if (!byId(id)) U.checked.delete(id); });
+  const ck = U.checked.size;
+  $('#page').innerHTML = `
+  <div class="toolbar">
+    <label class="search">${ic('search')}<input id="q" placeholder="Search names, words, tags, notes…  ( / )" value="${esc(U.q)}"></label>
+    <select class="f" data-filter="rating"><option value="">All ratings</option>${[5,4,3,2,1].map(s => `<option value="${s}" ${U.rating == s ? 'selected' : ''}>${s} star${s > 1 ? 's' : ''}</option>`).join('')}</select>
+    <select class="f" data-filter="source"><option value="">All sites</option>${SOURCES.map(s => `<option ${U.source === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+    <select class="f" data-filter="assignee"><option value="">Anyone</option><option value="_none" ${U.assignee === '_none' ? 'selected' : ''}>Unassigned</option>${S.settings.team.map(s => `<option ${U.assignee === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+    <select class="f" data-filter="sort">${[['new', 'Newest first'], ['old', 'Oldest first'], ['low', 'Lowest rating'], ['high', 'Highest rating']].map(([k, l]) => `<option value="${k}" ${U.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+  </div>
+  <div class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${U.tab === k ? 'on' : ''}">${l}<span class="n">${counts[k]}</span></button>`).join('')}</div>
+  <div class="inbox ${U.mobileOpen ? 'open' : ''}">
+    <div class="card" style="overflow:hidden">
+      ${ck ? `<div class="bulk"><b>${ck} selected</b><button class="btn sm" data-bulk="read">${ic('eye')}Mark read</button><button class="btn sm" data-bulk="flag">${ic('flag')}Flag</button><select class="f" data-bulk-assign style="padding:4px 8px;font-size:12px"><option value="">Assign to…</option>${S.settings.team.map(t => `<option>${esc(t)}</option>`).join('')}<option value="_none">Unassign</option></select><button class="btn sm" data-bulk="archive">${ic('arch')}${U.tab === 'archived' ? 'Restore' : 'Archive'}</button><button class="btn sm danger" data-bulk="delete">${ic('trash')}Delete</button><button class="btn sm ghost" data-bulk="clear">Clear</button></div>`
+        : list.length ? `<div class="bulk" style="background:#fff"><label style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);cursor:pointer"><input type="checkbox" data-bulk="all" style="accent-color:var(--blue)"> Select all ${list.length}</label><span style="margin-left:auto;font-size:11.5px;color:var(--faint)"><span class="kbd">J</span> <span class="kbd">K</span> move · <span class="kbd">R</span> reply · <span class="kbd">F</span> flag · <span class="kbd">E</span> archive</span></div>` : ''}
+      <div class="list">${list.length ? list.map(r => `
+        <div class="item ${r.id === U.sel ? 'sel' : ''} ${r.read ? '' : 'unread'}" data-open="${r.id}">
+          <input type="checkbox" data-check="${r.id}" ${U.checked.has(r.id) ? 'checked' : ''} aria-label="Select review">
+          ${avatar(r)}
+          <div class="body"><div class="l1"><span class="nm">${esc(r.author)}</span>${r.flagged ? `<span class="flag">${ic('flag')}</span>` : ''}<span class="dt">${fmtDate(r.date)}</span></div>
+          <div class="l1" style="margin-top:2px">${stars(r.rating)}</div>
+          <p>${esc(r.text) || '<i>No comment, rating only</i>'}</p>
+          <div class="meta">${statusPill(r)}<span class="pill src">${r.source}</span>${r.assignee ? `<span class="pill">${ic('user')}${esc(r.assignee)}</span>` : ''}${r.tags.slice(0, 3).map(t => `<span class="pill tag">${esc(t)}</span>`).join('')}</div></div>
+        </div>`).join('') : `<div class="empty">${ic(U.tab === 'needs' ? 'check' : 'inbox')}<div>${U.tab === 'needs' && !U.q && !U.rating && !U.source && !U.assignee ? "<b>No reviews waiting.</b><br>New reviews will show up here." : 'No reviews match these filters.'}</div></div>`}
+      </div>
+    </div>
+    <div class="card detail" id="detail">${renderDetail()}</div>
+  </div>`;
+}
+function statusPill(r) {
+  if (r.archived) return '<span class="pill">Archived</span>';
+  if (r.reply) return `<span class="pill done">${ic('check')}Replied</span>`;
+  if (r.draft?.trim()) return '<span class="pill draft">Draft</span>';
+  return '<span class="pill need">Needs reply</span>';
+}
+function renderDetail() {
+  const r = byId(U.sel);
+  if (!r) return `<div class="empty" style="padding:80px 20px">${ic('inbox')}<div>Select a review to read and reply.</div></div>`;
+  const apiReady = r.gname && S.settings.location;
+  const tplOpts = S.templates.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  return `
+  <div class="d-head">
+    <button class="btn sm ghost back" data-act="back">${ic('left')}Back</button>
+    ${avatar(r)}
+    <div style="min-width:0"><h3>${esc(r.author)}</h3><div class="sub">${stars(r.rating)}<span>${fmtDate(r.date, true)}</span><span class="pill src">${r.source}</span>${statusPill(r)}</div></div>
+    <div class="d-tools">
+      <button class="btn sm ${r.flagged ? 'danger' : 'ghost'}" data-act="flag" title="Flag (F)">${ic('flag')}${r.flagged ? 'Flagged' : 'Flag'}</button>
+      <select class="f" data-act-assign style="padding:4px 8px;font-size:12px" title="Assign"><option value="">Unassigned</option>${S.settings.team.map(t => `<option ${r.assignee === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+      <button class="btn sm ghost" data-act="unread" title="Mark unread">${ic('eye')}Unread</button>
+      <button class="btn sm ghost" data-act="edit" title="Edit details">${ic('edit')}Edit</button>
+      <button class="btn sm ghost" data-act="archive" title="Archive (E)">${ic('arch')}${r.archived ? 'Restore' : 'Archive'}</button>
+      <button class="btn sm ghost danger" data-act="del" title="Delete">${ic('trash')}</button>
+    </div>
+  </div>
+  <div class="d-body">
+    <p class="quote ${r.text ? '' : 'none'}">${esc(r.text) || 'This customer left a star rating without a comment.'}</p>
+    <div class="d-meta">${r.tags.map(t => `<span class="tagx">${esc(t)}<button data-untag="${esc(t)}" aria-label="Remove tag">×</button></span>`).join('')}<input class="addtag" id="addTag" placeholder="+ Add tag" list="tagList"><datalist id="tagList">${[...new Set(S.reviews.flatMap(x => x.tags))].map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
+    ${r.gname ? '' : r.source === 'Google' && !r.date ? `<div class="hint">This review was copied from your website, so it isn't linked to Google yet. Once you connect Google in Settings and sync, it will be matched to the real review and you can reply straight from here.</div>` : ''}
+  </div>
+  <div class="sec">
+    <h4>${ic('send')}Your reply</h4>
+    ${r.reply ? `<div class="posted"><div class="h">${ic('check')}${r.reply.posted ? `Posted on ${r.source}` : 'Marked as replied'} · ${fmtDate(r.reply.date)}${r.reply.by ? ' · ' + esc(r.reply.by) : ''}<span class="sp"></span><button class="btn sm" data-act="editReply">${ic('edit')}Edit</button><button class="btn sm danger" data-act="delReply">${ic('trash')}</button></div><p>${esc(r.reply.text)}</p></div>`
+      : `<div class="composer">
+      <div class="comp-bar">
+        <button class="btn sm" data-act="suggest">${ic('spark')}${r.draft ? 'Another suggestion' : 'Suggest a reply'}</button>
+        <select class="f" data-act-tpl style="padding:5px 8px;font-size:12.5px"><option value="">Insert template…</option>${tplOpts}</select>
+        ${detectTech(r.text) ? `<span class="pill">Mentions ${esc(detectTech(r.text))}</span>` : ''}
+      </div>
+      <textarea class="f" id="reply" placeholder="Write your reply to ${esc(firstName(r.author))}… (press R to jump here)">${esc(r.draft || '')}</textarea>
+      <div class="comp-foot">
+        <span class="chars" id="chars">${(r.draft || '').length} / 4096</span><span class="sp"></span>
+        <button class="btn" data-act="saveDraft">Save draft</button>
+        ${apiReady ? `<button class="btn pri" data-act="post">${ic('send')}Post reply to Google</button>`
+          : r.source === 'Google' || r.source === 'Facebook' ? `<button class="btn pri" data-act="post">${ic('copy')}Copy &amp; open ${r.source}</button>` : `<button class="btn pri" data-act="post">${ic('check')}Save as replied</button>`}
+      </div>
+      ${apiReady ? '' : r.source === 'Google' ? `<div class="hint">Google is not connected yet, so this button copies your reply and opens your Google reviews page. Paste it under ${esc(firstName(r.author))}'s review and it's marked as replied here. <a href="#" data-view-link="settings">Connect Google</a> to post replies with one click.</div>` : ''}
+    </div>`}
+  </div>
+  <div class="sec">
+    <h4>${ic('edit')}Internal notes <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--faint)">(only your team sees these)</span></h4>
+    ${r.notes.map((n, i) => `<div class="note">${esc(n.text)}<small>${esc(n.by || '')} · ${fmtDate(n.t)} · <a href="#" data-delnote="${i}">delete</a></small></div>`).join('')}
+    <div class="note-add"><input class="f" id="noteIn" placeholder="e.g. Called customer back, issue resolved"><button class="btn" data-act="addNote">Add</button></div>
+  </div>`;
+}
+
+function renderTemplates() {
+  $('#page').innerHTML = `
+  <div class="hint" style="margin:0 0 18px">Use placeholders and they fill in automatically: <code>{first_name}</code> <code>{name}</code> <code>{tech}</code> (technician named in the review) <code>{service}</code> <code>{rating}</code> <code>{phone}</code> <code>{business}</code> <code>{signature}</code></div>
+  <div class="grid tgrid">${S.templates.map(t => `
+    <div class="card tpl"><div class="card-h"><h2>${esc(t.name)}</h2></div><div class="card-b">${esc(t.text)}</div>
+    <div class="foot"><span class="chars">Used ${t.uses || 0}×</span><span class="sp"></span><button class="btn sm" data-tpl-copy="${t.id}">${ic('copy')}Copy</button><button class="btn sm" data-tpl-edit="${t.id}">${ic('edit')}Edit</button><button class="btn sm danger" data-tpl-del="${t.id}">${ic('trash')}</button></div></div>`).join('')}
+  </div>`;
+}
+
+function renderRequest() {
+  const link = S.settings.reviewLink;
+  const sms = `Hi! Thanks for choosing ${S.settings.business}. If we did a good job, would you mind leaving us a quick Google review? It really helps our family business: ${link}`;
+  const email = `Subject: How did we do?\n\nHi [Customer name],\n\nThank you for choosing ${S.settings.business}! We hope everything is working great.\n\nIf you have a minute, we'd really appreciate a quick Google review. It helps neighbors find a plumber they can trust:\n${link}\n\nThank you!\n${S.settings.signature}\n${PHONE}`;
+  $('#page').innerHTML = `
+  <div class="grid setgrid">
+    <div class="card"><div class="card-h"><h2>Your review link</h2></div><div class="card-b">
+      <p style="margin-top:0;color:var(--muted)">This link opens Google with the star picker ready, so customers can leave a review in seconds.</p>
+      <div class="copybox"><input class="f" readonly value="${esc(link)}"><button class="btn pri" data-copy="${esc(link)}">${ic('copy')}Copy</button><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${ic('ext')}Test</a></div>
+      <div style="display:flex;gap:18px;align-items:center;margin-top:18px;flex-wrap:wrap">
+        <img class="qr" alt="QR code for the review link" src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=8&data=${encodeURIComponent(link)}">
+        <div style="flex:1;min-width:180px"><b>QR code</b><p style="color:var(--muted);margin:6px 0 12px">Print it on invoices, business cards, or a sticker for the truck. Customers scan it with their phone camera.</p><a class="btn" href="https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&margin=20&format=png&data=${encodeURIComponent(link)}" target="_blank" rel="noopener">${ic('dl')}Open large QR</a></div>
+      </div>
+    </div></div>
+    <div class="card"><div class="card-h"><h2>Ready-to-send messages</h2></div><div class="card-b">
+      <label class="fl">Text message</label><div class="msg">${esc(sms)}</div>
+      <div style="display:flex;gap:8px;margin-bottom:18px"><button class="btn" data-copy="${esc(sms)}">${ic('copy')}Copy text</button><a class="btn" href="sms:?&body=${encodeURIComponent(sms)}">${ic('send')}Open in Messages</a></div>
+      <label class="fl">Email</label><div class="msg">${esc(email)}</div>
+      <div style="display:flex;gap:8px"><button class="btn" data-copy="${esc(email)}">${ic('copy')}Copy email</button><a class="btn" href="mailto:?subject=${encodeURIComponent('How did we do?')}&body=${encodeURIComponent(email.split('\n').slice(2).join('\n'))}">${ic('mail')}Open in email</a></div>
+    </div></div>
+    <div class="card"><div class="card-h"><h2>Quick links</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+      <a class="btn" href="${GBP_REVIEWS}" target="_blank" rel="noopener">${ic('ext')}Google Business Profile: reviews</a>
+      <a class="btn" href="${MAPS_LINK}" target="_blank" rel="noopener">${ic('ext')}See your listing on Google Maps</a>
+      <a class="btn" href="https://www.facebook.com/116205995069353/reviews" target="_blank" rel="noopener">${ic('ext')}Facebook reviews</a>
+      <a class="btn" href="https://cohenmboy-droid.github.io/mikeleonards-plumbing/#reviews" target="_blank" rel="noopener">${ic('ext')}Reviews section on your website</a>
+    </div></div>
+    <div class="card"><div class="card-h"><h2>Tips</h2></div><div class="card-b"><ul class="steps">
+      <li>Ask right after the job, while the customer is happy and the tech is still there.</li>
+      <li>Have techs mention their first name. Reviews that name a tech get the auto shout-out in suggested replies.</li>
+      <li>Reply to every review, good or bad, within a day or two. Google notices active owners.</li>
+      <li>Google doesn't allow offering discounts or gifts in exchange for reviews.</li>
+    </ul></div></div>
+  </div>`;
+}
+
+function renderSettings() {
+  const st = S.settings, live = !!(G.token && Date.now() < G.exp);
+  $('#page').innerHTML = `
+  <div class="grid setgrid">
+    <div class="card"><div class="card-h"><h2>Business &amp; team</h2></div><div class="card-b">
+      <div class="field"><label class="fl">Business name</label><input class="f" data-set="business" value="${esc(st.business)}"></div>
+      <div class="field"><label class="fl">Reply signature</label><input class="f" data-set="signature" value="${esc(st.signature)}"><small>Added to suggested replies and templates as {signature}</small></div>
+      <div class="row2">
+        <div class="field"><label class="fl">You are</label><select class="f" data-set="me">${st.team.map(t => `<option ${st.me === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><small>Shown on replies and notes</small></div>
+        <div class="field"><label class="fl">Team members</label><input class="f" data-set-list="team" value="${esc(st.team.join(', '))}"><small>Comma separated, used for assigning</small></div>
+      </div>
+      <div class="field"><label class="fl">Technician names</label><input class="f" data-set-list="techs" value="${esc(st.techs.join(', '))}"><small>When a review mentions one, the suggested reply gives them a shout-out</small></div>
+      <div class="field" style="margin:0"><label class="fl">Review link</label><input class="f" data-set="reviewLink" value="${esc(st.reviewLink)}"></div>
+    </div></div>
+
+    <div class="card"><div class="card-h"><h2>Google Business Profile</h2><span class="sp"></span><span class="pill ${st.location ? 'done' : ''}">${st.location ? (live ? 'Connected' : 'Set up, sign in to sync') : 'Not connected'}</span></div><div class="card-b">
+      <p style="margin-top:0;color:var(--muted)">Connect Google to pull in every new review automatically and post replies with one click, without leaving this site.</p>
+      <div class="field"><label class="fl">OAuth Client ID</label><input class="f" data-set="clientId" placeholder="123456789-abc.apps.googleusercontent.com" value="${esc(st.clientId)}"></div>
+      ${st.location ? `<div class="field"><label class="fl">Business location</label><div class="msg" style="margin:0">${esc(st.locationTitle || st.location)}</div></div>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn pri" data-act="connect" ${st.clientId ? '' : 'disabled'}>${ic('ext')}${live ? 'Change business' : st.location ? 'Sign in with Google' : 'Connect Google'}</button>
+        ${st.location ? `<button class="btn" data-act="sync">${ic('sync')}<span> Sync Google</span></button><button class="btn danger" data-act="disconnect">Disconnect</button>` : ''}
+      </div>
+      ${st.lastSync ? `<p style="color:var(--faint);font-size:12px;margin:10px 0 0">Last synced ${fmtDate(st.lastSync)}</p>` : ''}
+      <div class="row2" style="margin-top:16px">
+        <div class="field"><label class="fl">Auto-check for new reviews</label><select class="f" data-set-num="autoSync">${[[0, 'Off'], [5, 'Every 5 minutes'], [15, 'Every 15 minutes'], [60, 'Every hour']].map(([v, l]) => `<option value="${v}" ${+st.autoSync === v ? 'selected' : ''}>${l}</option>`).join('')}</select><small>While this page is open and signed in</small></div>
+        <div class="field"><label class="fl">Desktop alerts</label><button class="btn" data-act="notify">${ic('bell')}${st.notify && 'Notification' in window && Notification.permission === 'granted' ? 'On (click to turn off)' : 'Turn on alerts'}</button><small>Pop-up when a new review arrives</small></div>
+      </div>
+      <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:600">One-time setup (about 15 minutes, free)</summary>
+        <ol class="steps" style="margin-top:10px">
+          <li>Go to <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a> while signed in to the Google account that manages your Business Profile, and create a project (for example "Review Manager").</li>
+          <li>Request Business Profile API access with Google's <a href="https://developers.google.com/my-business/content/prereqs" target="_blank" rel="noopener">access request form</a>. Google usually approves it within a few days.</li>
+          <li>Once approved, enable the <b>My Business Account Management API</b>, <b>My Business Business Information API</b>, and <b>Google My Business API</b> in <a href="https://console.cloud.google.com/apis/library" target="_blank" rel="noopener">APIs &amp; Services → Library</a>.</li>
+          <li>In <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">OAuth consent screen</a>, choose External, fill in the app name, and add your own Google account as a test user.</li>
+          <li>In <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a>, create an <b>OAuth client ID</b> → Web application. Under Authorized JavaScript origins add <code>${esc(location.origin)}</code>.</li>
+          <li>Paste the Client ID above and click <b>Connect Google</b>.</li>
+        </ol>
+        <p style="color:var(--muted);font-size:12.5px">Until then, everything else works: add reviews by hand, write replies with suggestions and templates, and use <b>Copy &amp; open Google</b> to paste them in.</p>
+      </details>
+    </div></div>
+
+    <div class="card"><div class="card-h"><h2>Your data</h2></div><div class="card-b">
+      <p style="margin-top:0;color:var(--muted)">Everything is saved in this browser on this device. Export a backup to move it to another computer or keep it safe.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" data-act="exportJson">${ic('dl')}Backup (.json)</button>
+        <button class="btn" data-act="importJson">${ic('up')}Restore backup</button>
+        <button class="btn" data-act="exportCsv">${ic('dl')}Export to Excel (.csv)</button>
+        <button class="btn" data-act="importCsv">${ic('up')}Import reviews (.csv)</button>
+      </div>
+      <p style="color:var(--faint);font-size:12px">CSV import columns: <code>author, rating, date, text, source, reply</code></p>
+      <hr style="border:0;border-top:1px solid var(--line2);margin:16px 0">
+      <button class="btn danger" data-act="reset">${ic('trash')}Erase everything and start over</button>
+    </div></div>
+
+    <div class="card"><div class="card-h"><h2>Keyboard shortcuts</h2></div><div class="card-b" style="display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center">
+      <span class="kbd">/</span><span>Search reviews</span><span class="kbd">J</span><span>Next review</span><span class="kbd">K</span><span>Previous review</span>
+      <span class="kbd">R</span><span>Write reply</span><span class="kbd">F</span><span>Flag / unflag</span><span class="kbd">E</span><span>Archive / restore</span>
+      <span class="kbd">Ctrl + Enter</span><span>Post the reply you're writing</span><span class="kbd">Esc</span><span>Close a pop-up</span>
+    </div></div>
+  </div>
+  <input type="file" id="fileIn" hidden>`;
+}
+
+/* ============ modals ============ */
+function modal(title, body, onOk, okLabel = 'Save') {
+  $('#modalRoot').innerHTML = `<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true"><div class="card-h"><h2>${esc(title)}</h2><span class="sp"></span><button class="btn sm ghost" data-close>✕</button></div><div class="card-b">${body}</div><div class="foot"><button class="btn" data-close>Cancel</button><button class="btn pri" data-ok>${okLabel}</button></div></div></div>`;
+  const root = $('#modalRoot');
+  root.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+  root.querySelector('.modal-bg').onclick = e => { if (e.target.classList.contains('modal-bg')) closeModal(); };
+  root.querySelector('[data-ok]').onclick = () => { if (onOk(root) !== false) closeModal(); };
+  setTimeout(() => root.querySelector('input,textarea,select')?.focus(), 30);
+}
+const closeModal = () => $('#modalRoot').innerHTML = '';
+function starPicker(v) {
+  return `<div class="starpick" data-v="${v}">${[1,2,3,4,5].map(i => `<button type="button" data-star="${i}" aria-label="${i} stars"><svg class="${i <= v ? 'on' : ''}"><use href="#star"/></svg></button>`).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-star]'); if (!b) return;
+  const p = b.parentElement, v = +b.dataset.star; p.dataset.v = v;
+  p.querySelectorAll('svg').forEach((s, i) => s.classList.toggle('on', i < v));
+});
+function reviewForm(r) {
+  const isNew = !r; r = r || {source:'Google', author:'', rating:5, text:'', date:new Date().toISOString()};
+  const d = r.date ? new Date(r.date) : null;
+  const dv = d ? new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10) : '';
+  modal(isNew ? 'Add a review' : 'Edit review details', `
+    <div class="row2"><div class="field"><label class="fl">Customer name</label><input class="f" id="fAuthor" value="${esc(r.author)}" placeholder="e.g. Jane D."></div>
+    <div class="field"><label class="fl">Site</label><select class="f" id="fSource">${SOURCES.map(s => `<option ${r.source === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div></div>
+    <div class="row2"><div class="field"><label class="fl">Rating</label>${starPicker(r.rating)}</div>
+    <div class="field"><label class="fl">Date posted</label><input class="f" type="date" id="fDate" value="${dv}"></div></div>
+    <div class="field"><label class="fl">Review text</label><textarea class="f" id="fText" rows="5" placeholder="Paste the review here (leave blank if they only left stars)">${esc(r.text)}</textarea></div>
+    ${isNew ? `<div class="field" style="margin:0"><label class="fl">Already replied? <span style="font-weight:400;color:var(--faint)">(optional)</span></label><textarea class="f" id="fReply" rows="3" placeholder="Paste your existing reply, if there is one"></textarea></div>` : ''}`,
+  root => {
+    const author = $('#fAuthor', root).value.trim();
+    if (!author) { toast('Add the customer name', true); return false; }
+    const dateV = $('#fDate', root).value;
+    const vals = {author, source:$('#fSource', root).value, rating:+$('.starpick', root).dataset.v, text:$('#fText', root).value.trim(), date:dateV ? new Date(dateV + 'T12:00:00').toISOString() : null};
+    if (isNew) {
+      const rep = $('#fReply', root).value.trim();
+      const nr = mkReview(Object.assign(vals, {reply:rep ? {text:rep, date:vals.date || nowISO(), posted:true, by:''} : null}));
+      S.reviews.push(nr); U.sel = nr.id; log(`${vals.rating}★ review from ${author} added (${vals.source})`);
+      if (!rep && U.view === 'reviews') U.tab = 'needs';
+      toast('Review added');
+    } else { Object.assign(r, vals); toast('Review updated'); }
+    save(true); render();
+  }, isNew ? 'Add review' : 'Save');
+}
+function tplForm(t) {
+  const isNew = !t; t = t || {name:'', text:''};
+  modal(isNew ? 'New template' : 'Edit template', `
+    <div class="field"><label class="fl">Template name</label><input class="f" id="tName" value="${esc(t.name)}" placeholder="e.g. Thank you: drain cleaning"></div>
+    <div class="field"><label class="fl">Reply text</label><textarea class="f" id="tText" rows="8">${esc(t.text || 'Hi {first_name}, \n\n{signature}')}</textarea>
+    <small>Placeholders: {first_name} {name} {tech} {service} {rating} {phone} {business} {signature}</small></div>`,
+  root => {
+    const name = $('#tName', root).value.trim(), text = $('#tText', root).value.trim();
+    if (!name || !text) { toast('Give it a name and some text', true); return false; }
+    if (isNew) S.templates.push({id:uid(), name, text, uses:0}); else Object.assign(t, {name, text});
+    save(true); render(); toast('Template saved');
+  });
+}
+async function connectFlow() {
+  try {
+    await getToken(true);
+    const locs = await listLocations();
+    if (!locs.length) return toast('No Business Profile locations found on this Google account', true);
+    const pick = l => { Object.assign(S.settings, {account:l.account, location:l.location, locationTitle:l.title + (l.addr ? ' · ' + l.addr : '')}); log('Google Business Profile connected'); save(true); render(); toast('Connected to ' + l.title); syncGoogle(); };
+    if (locs.length === 1) return pick(locs[0]);
+    modal('Choose your business', locs.map((l, i) => `<label style="display:flex;gap:10px;padding:10px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;cursor:pointer"><input type="radio" name="loc" value="${i}" ${i ? '' : 'checked'}><span><b>${esc(l.title)}</b><br><small style="color:var(--muted)">${esc(l.addr)}</small></span></label>`).join(''),
+      root => pick(locs[+root.querySelector('input[name=loc]:checked').value]), 'Use this business');
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ============ import / export ============ */
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+function parseCSV(txt) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (q) { if (c === '"' && txt[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim()));
+}
+function pickFile(accept, cb) {
+  const f = $('#fileIn'); f.accept = accept; f.value = '';
+  f.onchange = () => { const file = f.files[0]; if (!file) return; const rd = new FileReader(); rd.onload = () => cb(String(rd.result)); rd.readAsText(file); };
+  f.click();
+}
+
+/* ============ events ============ */
+function openReview(id) {
+  U.sel = id; const r = byId(id);
+  if (r && !r.read) { r.read = true; save(); }
+  if (U.view !== 'reviews') { U.view = 'reviews'; if (r && !filtered().includes(r)) U.tab = r.archived ? 'archived' : 'all'; }
+  U.mobileOpen = innerWidth <= 900; U.sugg = 0;
+  render();
+}
+document.addEventListener('click', async e => {
+  const t = e.target;
+  const el = s => t.closest(s);
+  let x;
+  if ((x = el('[data-view]'))) { U.view = x.dataset.view; U.mobileOpen = false; render(); scrollTo(0, 0); return; }
+  if ((x = el('[data-view-link]'))) { e.preventDefault(); U.view = x.dataset.viewLink; render(); scrollTo(0, 0); return; }
+  if ((x = el('[data-go]'))) { U.view = 'reviews'; U.tab = x.dataset.go; render(); return; }
+  if ((x = el('[data-rating]'))) { U.view = 'reviews'; U.tab = 'all'; U.rating = x.dataset.rating; render(); return; }
+  if ((x = el('[data-tab]'))) { U.tab = x.dataset.tab; U.checked.clear(); U.sel = null; render(); return; }
+  if ((x = el('[data-check]'))) { e.stopPropagation(); x.checked ? U.checked.add(x.dataset.check) : U.checked.delete(x.dataset.check); render(); return; }
+  if ((x = el('[data-open]'))) { openReview(x.dataset.open); return; }
+  if ((x = el('[data-copy]'))) { await copy(x.dataset.copy); toast('Copied'); return; }
+  if ((x = el('[data-untag]'))) { const r = byId(U.sel); r.tags = r.tags.filter(g => g !== x.dataset.untag); save(); render(); return; }
+  if ((x = el('[data-delnote]'))) { e.preventDefault(); const r = byId(U.sel); r.notes.splice(+x.dataset.delnote, 1); save(); render(); return; }
+  if ((x = el('[data-tpl-edit]'))) { tplForm(S.templates.find(q => q.id === x.dataset.tplEdit)); return; }
+  if ((x = el('[data-tpl-copy]'))) { await copy(S.templates.find(q => q.id === x.dataset.tplCopy).text); toast('Template copied'); return; }
+  if ((x = el('[data-tpl-del]'))) { if (confirm('Delete this template?')) { S.templates = S.templates.filter(q => q.id !== x.dataset.tplDel); save(); render(); toast('Template deleted'); } return; }
+  if ((x = el('[data-bulk]'))) return bulk(x.dataset.bulk, x);
+  if (!(x = el('[data-act]')) || x.tagName === 'SELECT') return;
+  const act = x.dataset.act, r = byId(U.sel);
+  switch (act) {
+    case 'add': reviewForm(); break;
+    case 'newTpl': tplForm(); break;
+    case 'sync': if (!G.token || Date.now() > G.exp) { try { await getToken(false); } catch (err) { return toast(err.message, true); } } syncGoogle(); break;
+    case 'back': U.mobileOpen = false; render(); break;
+    case 'flag': r.flagged = !r.flagged; save(); render(); break;
+    case 'unread': r.read = false; save(); U.sel = null; U.mobileOpen = false; render(); toast('Marked unread'); break;
+    case 'archive': r.archived = !r.archived; log(`Review from ${r.author} ${r.archived ? 'archived' : 'restored'}`); save(); U.sel = null; U.mobileOpen = false; render(); toast(r.archived ? 'Archived' : 'Restored'); break;
+    case 'del': if (confirm(`Delete ${r.author}'s review from this manager?\n\nThis only removes it here. It does not delete it from ${r.source}.`)) { S.reviews = S.reviews.filter(q => q !== r); log(`Review from ${r.author} deleted`); U.sel = null; U.mobileOpen = false; save(); render(); toast('Deleted'); } break;
+    case 'edit': reviewForm(r); break;
+    case 'suggest': { const ta = $('#reply'); ta.value = suggest(r, U.sugg++); r.draft = ta.value; save(); $('#chars').textContent = ta.value.length + ' / 4096'; x.lastChild.textContent = 'Another suggestion'; break; }
+    case 'saveDraft': r.draft = $('#reply').value; save(true); render(); toast('Draft saved'); break;
+    case 'post': await postReply(r, $('#reply').value); break;
+    case 'editReply': r.draft = r.reply.text; r.reply = null; save(); render(); $('#reply')?.focus(); toast(r.gname && S.settings.location ? 'Edit and post again to update it on Google' : 'Edit your reply and save it again'); break;
+    case 'delReply': await deleteReply(r); break;
+    case 'addNote': addNote(); break;
+    case 'connect': connectFlow(); break;
+    case 'disconnect': if (confirm('Disconnect Google? Your reviews and replies stay here.')) { Object.assign(S.settings, {account:'', location:'', locationTitle:''}); G.token = null; save(true); render(); toast('Disconnected'); } break;
+    case 'notify':
+      if (S.settings.notify && Notification.permission === 'granted') { S.settings.notify = false; }
+      else if ('Notification' in window) { const p = await Notification.requestPermission(); S.settings.notify = p === 'granted'; if (p !== 'granted') toast('Alerts are blocked in your browser settings', true); }
+      save(true); render(); break;
+    case 'exportJson': download(`reviews-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(S, null, 2), 'application/json'); toast('Backup downloaded'); break;
+    case 'importJson': pickFile('.json,application/json', txt => {
+      try { const d = JSON.parse(txt); if (!Array.isArray(d.reviews)) throw 0; if (!confirm(`Restore this backup with ${d.reviews.length} reviews? It replaces what's here now.`)) return; S = d; S.settings = Object.assign(seed().settings, S.settings || {}); S.activity = S.activity || []; save(true); render(); toast('Backup restored'); }
+      catch (err) { toast("That file isn't a Review Manager backup", true); }
+    }); break;
+    case 'exportCsv': {
+      const head = ['author', 'rating', 'date', 'text', 'source', 'reply', 'reply_date', 'status', 'assignee', 'tags', 'flagged'];
+      const rows = S.reviews.map(r => [r.author, r.rating, r.date ? r.date.slice(0, 10) : '', r.text, r.source, r.reply?.text || '', r.reply?.date?.slice(0, 10) || '', r.archived ? 'archived' : r.reply ? 'replied' : 'needs reply', r.assignee, r.tags.join('; '), r.flagged ? 'yes' : '']);
+      download(`reviews-${new Date().toISOString().slice(0, 10)}.csv`, '﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv'); toast('Spreadsheet downloaded'); break;
+    }
+    case 'importCsv': pickFile('.csv,text/csv', txt => {
+      const rows = parseCSV(txt.replace(/^﻿/, '')); if (rows.length < 2) return toast('No rows found in that file', true);
+      const h = rows[0].map(c => c.trim().toLowerCase()), col = n => h.indexOf(n);
+      if (col('author') < 0) return toast('The first row needs an "author" column', true);
+      let n = 0;
+      rows.slice(1).forEach(c => {
+        const g = k => col(k) >= 0 ? (c[col(k)] || '').trim() : '';
+        if (!g('author')) return;
+        const dt = g('date') ? new Date(g('date')) : null;
+        S.reviews.push(mkReview({author:g('author'), rating:Math.min(5, Math.max(1, parseInt(g('rating')) || 5)), text:g('text'), source:SOURCES.find(s => s.toLowerCase() === g('source').toLowerCase()) || 'Google', date:dt && !isNaN(dt) ? dt.toISOString() : null, reply:g('reply') ? {text:g('reply'), date:nowISO(), posted:true, by:''} : null}));
+        n++;
+      });
+      log(`${n} reviews imported from a spreadsheet`); save(true); render(); toast(`${n} reviews imported`);
+    }); break;
+    case 'reset': if (confirm('Erase all reviews, replies, notes, and templates on this device? This cannot be undone.\n\nTip: download a backup first.') && confirm('Are you sure? Everything will be erased.')) { localStorage.removeItem(KEY); S = seed(); save(true); U.sel = null; render(); toast('Started fresh'); } break;
+  }
+});
+function bulk(kind, x) {
+  const ids = [...U.checked], rs = ids.map(byId).filter(Boolean);
+  if (kind === 'all') { const list = filtered(); x.checked ? list.forEach(r => U.checked.add(r.id)) : U.checked.clear(); return render(); }
+  if (kind === 'clear') { U.checked.clear(); return render(); }
+  if (kind === 'read') rs.forEach(r => r.read = true);
+  if (kind === 'flag') { const all = rs.every(r => r.flagged); rs.forEach(r => r.flagged = !all); }
+  if (kind === 'archive') { const restore = U.tab === 'archived'; rs.forEach(r => r.archived = !restore); log(`${rs.length} reviews ${restore ? 'restored' : 'archived'}`); }
+  if (kind === 'delete') { if (!confirm(`Delete ${rs.length} reviews from this manager? (They stay on Google and other sites.)`)) return; S.reviews = S.reviews.filter(r => !U.checked.has(r.id)); log(`${rs.length} reviews deleted`); }
+  U.checked.clear(); save(); render(); toast('Done');
+}
+function addNote() {
+  const inp = $('#noteIn'), v = inp.value.trim(); if (!v) return;
+  const r = byId(U.sel); r.notes.push({text:v, t:nowISO(), by:S.settings.me}); save(); render(); setTimeout(() => $('#noteIn')?.focus());
+}
+document.addEventListener('change', e => {
+  const t = e.target, r = byId(U.sel);
+  if (t.dataset.filter) { U[t.dataset.filter] = t.value; U.sel = null; render(); }
+  else if (t.hasAttribute('data-act-assign')) { r.assignee = t.value; if (t.value) log(`${r.author}'s review assigned to ${t.value}`); save(); render(); toast(t.value ? 'Assigned to ' + t.value : 'Unassigned'); }
+  else if (t.hasAttribute('data-act-tpl') && t.value) {
+    const tp = S.templates.find(q => q.id === t.value), ta = $('#reply');
+    ta.value = fill(tp.text, r); r.draft = ta.value; tp.uses = (tp.uses || 0) + 1; save(); t.value = ''; $('#chars').textContent = ta.value.length + ' / 4096'; ta.focus();
+  }
+  else if (t.hasAttribute('data-bulk-assign') && t.value) { [...U.checked].map(byId).forEach(r => r.assignee = t.value === '_none' ? '' : t.value); U.checked.clear(); save(); render(); toast('Assigned'); }
+  else if (t.dataset.set) { S.settings[t.dataset.set] = t.value.trim(); save(); if (t.dataset.set === 'clientId' && t.value.trim()) loadGIS().catch(() => {}); if (t.dataset.set === 'clientId' || t.dataset.set === 'me') render(); toast('Saved'); }
+  else if (t.dataset.setNum) { S.settings[t.dataset.setNum] = +t.value; save(); toast('Saved'); }
+  else if (t.dataset.setList) { const v = t.value.split(',').map(s => s.trim()).filter(Boolean); if (!v.length) return; S.settings[t.dataset.setList] = v; if (t.dataset.setList === 'team' && !v.includes(S.settings.me)) S.settings.me = v[0]; save(); render(); toast('Saved'); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { U.q = t.value; const pos = t.selectionStart; U.sel = null; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
+  if (t.id === 'reply') { const r = byId(U.sel); r.draft = t.value; save(); $('#chars').textContent = t.value.length + ' / 4096'; $('#chars').style.color = t.value.length > 4096 ? 'var(--red)' : ''; }
+});
+document.addEventListener('keydown', e => {
+  const t = e.target, typing = /INPUT|TEXTAREA|SELECT/.test(t.tagName);
+  if (e.key === 'Escape') { if ($('#modalRoot').innerHTML) closeModal(); else if (typing) t.blur(); return; }
+  if (t.id === 'addTag' && e.key === 'Enter') { const v = t.value.trim().toLowerCase(); const r = byId(U.sel); if (v && !r.tags.includes(v)) { r.tags.push(v); save(); render(); setTimeout(() => $('#addTag')?.focus()); } return; }
+  if (t.id === 'noteIn' && e.key === 'Enter') return addNote();
+  if (t.id === 'reply' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); return postReply(byId(U.sel), t.value); }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey || $('#modalRoot').innerHTML) return;
+  const k = e.key.toLowerCase();
+  if (k === '/') { e.preventDefault(); if (U.view !== 'reviews') { U.view = 'reviews'; render(); } $('#q').focus(); return; }
+  if (U.view !== 'reviews') return;
+  const list = filtered(), i = list.findIndex(r => r.id === U.sel), r = byId(U.sel);
+  if (k === 'j' && list.length) openReview(list[Math.min(list.length - 1, i + 1)].id);
+  else if (k === 'k' && list.length) openReview(list[Math.max(0, i - 1)].id);
+  else if (k === 'r' && $('#reply')) { e.preventDefault(); $('#reply').focus(); }
+  else if (k === 'f' && r) { r.flagged = !r.flagged; save(); render(); }
+  else if (k === 'e' && r) { r.archived = !r.archived; save(); toast(r.archived ? 'Archived' : 'Restored'); const nx = list[i + 1] || list[i - 1]; U.sel = nx && nx !== r ? nx.id : null; render(); }
+});
+window.addEventListener('storage', e => { if (e.key === KEY) { try { S = JSON.parse(e.newValue); render(); } catch (err) {} } });
+
+render();
+// load Google sign-in ahead of time so the sign-in pop-up isn't blocked
+if (S.settings.clientId) loadGIS().catch(() => {});
+</script>
+</body>
+</html>
