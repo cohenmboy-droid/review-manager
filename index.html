@@ -192,6 +192,28 @@ code{background:var(--line2);padding:1px 6px;border-radius:5px;font-size:12.5px}
 @keyframes in{from{transform:translateY(8px);opacity:0}}
 .kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--muted);background:#fff}
 .back{display:none}
+/* lock screen */
+.lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:radial-gradient(1200px 600px at 20% 0%,#1d3a63 0%,#0f1b2d 60%)}
+.lock[hidden]{display:none}
+body.locked .app{display:none}
+.lock-card{background:#fff;border-radius:18px;width:min(400px,100%);padding:30px 28px 22px;box-shadow:0 30px 80px rgba(0,0,0,.35);text-align:center}
+.lock-logo{display:flex;justify-content:center;margin-bottom:16px}
+.lock-logo img{height:46px;max-width:100%}
+.lock-card h2{margin:0 0 4px;font-size:21px}
+.lock-card p{margin:0 0 18px;color:var(--muted);font-size:13.5px}
+.pw{position:relative;margin-bottom:10px}
+.pw .f{width:100%;padding:11px 42px 11px 13px;font-size:15px}
+.pw .show{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--faint);cursor:pointer;padding:6px;display:flex}
+.pw .show:hover{color:var(--text)}
+.meter{height:6px;background:var(--line2);border-radius:99px;overflow:hidden;margin:2px 0 4px}
+.meter span{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.lock-err{min-height:20px;color:var(--red);font-size:13px;font-weight:500;margin:4px 0 8px}
+.lock-err.ok{color:var(--muted);font-weight:400}
+.lock-foot{margin-top:16px;font-size:12.5px;color:var(--faint)}
+.lock-foot a{color:var(--muted)}
+.lockbtn{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:8px 10px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:none;color:#cfd8e6;cursor:pointer;font-weight:500}
+.lockbtn:hover{background:var(--nav2);color:#fff}
+.lockbtn svg.i{width:16px;height:16px}
 @media (max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
 @media (max-width:900px){
   .app{grid-template-columns:1fr}
@@ -241,6 +263,7 @@ code{background:var(--line2);padding:1px 6px;border-radius:5px;font-size:12.5px}
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
 </svg>
 
@@ -248,7 +271,7 @@ code{background:var(--line2);padding:1px 6px;border-radius:5px;font-size:12.5px}
   <aside class="side">
     <div class="brand"><span class="logo"><img src="logo.png" alt=""></span><div><b>Review Manager</b><small>Mike Leonard's Plumbing</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="side-foot"><div class="conn"><span class="dot" id="connDot"></span><span id="connTxt">Google not connected</span></div></div>
+    <div class="side-foot"><div class="conn"><span class="dot" id="connDot"></span><span id="connTxt">Google not connected</span></div><button class="lockbtn" data-act="lock"><svg class="i"><use href="#i-lock"/></svg>Lock</button></div>
   </aside>
   <div class="main">
     <header class="top"><div><h1 id="title">Dashboard</h1><div class="sub" id="subtitle"></div></div><div class="sp"></div><div id="topActions" style="display:flex;gap:8px"></div></header>
@@ -257,6 +280,20 @@ code{background:var(--line2);padding:1px 6px;border-radius:5px;font-size:12.5px}
 </div>
 <div class="toasts" id="toasts"></div>
 <div id="modalRoot"></div>
+<div class="lock" id="lock" hidden>
+  <form class="lock-card" id="lockForm" autocomplete="on">
+    <div class="lock-logo"><img src="logo.png" alt="Mike Leonard's Plumbing"></div>
+    <h2 id="lockTitle">Review Manager</h2>
+    <p id="lockSub"></p>
+    <input type="text" name="username" value="Review Manager" autocomplete="username" hidden>
+    <div class="pw"><input class="f" type="password" id="pw1" autocomplete="current-password" required><button type="button" class="show" data-show="pw1" aria-label="Show password"><svg class="i"><use href="#i-eye"/></svg></button></div>
+    <div class="pw" id="pw2wrap" hidden><input class="f" type="password" id="pw2" placeholder="Type it again" autocomplete="new-password"></div>
+    <div class="meter" id="meter" hidden><span></span></div>
+    <div class="lock-err" id="lockErr" role="alert"></div>
+    <button class="btn pri" id="lockBtn" type="submit" style="width:100%;justify-content:center;padding:11px"></button>
+    <div class="lock-foot" id="lockFoot"></div>
+  </form>
+</div>
 
 <script>
 "use strict";
@@ -309,7 +346,7 @@ function seed() {
       techs: ['Brandon', 'Lucas', 'Lance', 'Sam'],
       me: 'Christie',
       clientId: '', account: '', location: '', locationTitle: '',
-      autoSync: 15, notify: false, lastSync: null
+      autoSync: 15, notify: false, lastSync: null, lockAfter: 30
     },
     activity: [{t:nowISO(), msg:'Review Manager set up with 6 reviews from your website'}]
   };
@@ -318,15 +355,42 @@ function mkReview(o) {
   return Object.assign({id:uid(), source:'Google', author:'Anonymous', rating:5, text:'', date:nowISO(), reply:null, draft:'',
     flagged:false, archived:false, read:false, tags:[], assignee:'', notes:[], gname:'', photo:'', added:nowISO()}, o);
 }
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || !Array.isArray(S.reviews)) S = seed();
-S.settings = Object.assign(seed().settings, S.settings || {});
+/* ============ password + encryption ============
+   Data is encrypted with AES-256-GCM using a key made from the password (PBKDF2-SHA256).
+   The password itself is never stored; a wrong password simply can't decrypt the data. */
+const ENC_KEY = 'mlrm.v1.enc', SESS_KEY = 'mlrm.sk', ITER = 310000;
+let S = null, CK = null, META = null;
+const b64 = buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt:unb64(salt), iterations:iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, true, ['encrypt', 'decrypt']);
+}
+async function decryptBlob(blob, key) {
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(blob.iv)}, key, unb64(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function encryptState() {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, CK, new TextEncoder().encode(JSON.stringify(S)));
+  localStorage.setItem(ENC_KEY, JSON.stringify({v:1, salt:META.salt, iter:META.iter, iv:b64(iv), ct:b64(ct)}));
+}
+async function rememberSession() { sessionStorage.setItem(SESS_KEY, b64(await crypto.subtle.exportKey('raw', CK))); }
+function normalize(d) {
+  if (!d || !Array.isArray(d.reviews)) d = seed();
+  d.settings = Object.assign(seed().settings, d.settings || {}); d.activity = d.activity || []; d.templates = d.templates || [];
+  return d;
+}
 let saveT;
 function save(now) {
   clearTimeout(saveT);
-  const w = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save: browser storage is full', true); } };
-  now ? w() : (saveT = setTimeout(w, 250));
+  const w = () => CK && S ? encryptState().catch(() => toast('Could not save: browser storage is full', true)) : Promise.resolve();
+  if (now) return w();
+  saveT = setTimeout(w, 250);
+}
+async function lockNow() {
+  clearTimeout(saveT); await save(true);
+  sessionStorage.removeItem(SESS_KEY); location.reload();
 }
 function log(msg) { S.activity.unshift({t:nowISO(), msg}); S.activity = S.activity.slice(0, 80); }
 
@@ -490,7 +554,7 @@ function updateConn() {
   $('#connDot').className = 'dot' + (live ? ' ok' : '');
   $('#connTxt').textContent = st.location ? (live ? 'Google connected' : 'Google: sign in to sync') : 'Google not connected';
 }
-setInterval(() => { const m = +S.settings.autoSync; if (m && G.token && Date.now() < G.exp && S.settings.location && Date.now() - new Date(S.settings.lastSync || 0) > m * 60000) syncGoogle(true); }, 30000);
+setInterval(() => { if (!S) return; const m = +S.settings.autoSync; if (m && G.token && Date.now() < G.exp && S.settings.location && Date.now() - new Date(S.settings.lastSync || 0) > m * 60000) syncGoogle(true); }, 30000);
 
 /* ============ reply actions ============ */
 async function postReply(r, text) {
@@ -657,7 +721,7 @@ function renderDetail() {
   <div class="d-head">
     <button class="btn sm ghost back" data-act="back">${ic('left')}Back</button>
     ${avatar(r)}
-    <div style="min-width:0"><h3>${esc(r.author)}</h3><div class="sub">${stars(r.rating)}<span>${fmtDate(r.date, true)}</span><span class="pill src">${r.source}</span>${statusPill(r)}</div></div>
+    <div style="min-width:0"><h3>${esc(r.author)}</h3><div class="sub">${stars(r.rating)}<span title="${r.approx ? 'Google only shows dates like “2 years ago”, so this date is approximate' : ''}">${r.approx ? 'About ' : ''}${fmtDate(r.date, true)}</span><span class="pill src">${r.source}</span>${statusPill(r)}</div></div>
     <div class="d-tools">
       <button class="btn sm ${r.flagged ? 'danger' : 'ghost'}" data-act="flag" title="Flag (F)">${ic('flag')}${r.flagged ? 'Flagged' : 'Flag'}</button>
       <select class="f" data-act-assign style="padding:4px 8px;font-size:12px" title="Assign"><option value="">Unassigned</option>${S.settings.team.map(t => `<option ${r.assignee === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
@@ -790,10 +854,20 @@ function renderSettings() {
         <button class="btn" data-act="importJson">${ic('up')}Restore backup</button>
         <button class="btn" data-act="exportCsv">${ic('dl')}Export to Excel (.csv)</button>
         <button class="btn" data-act="importCsv">${ic('up')}Import reviews (.csv)</button>
+        <button class="btn" data-act="snapshot">${ic('sync')}Re-import all Google reviews</button>
       </div>
       <p style="color:var(--faint);font-size:12px">CSV import columns: <code>author, rating, date, text, source, reply</code></p>
       <hr style="border:0;border-top:1px solid var(--line2);margin:16px 0">
       <button class="btn danger" data-act="reset">${ic('trash')}Erase everything and start over</button>
+    </div></div>
+
+    <div class="card"><div class="card-h"><h2>Password &amp; security</h2><span class="sp"></span><span class="pill done">${ic('lock')}Encrypted</span></div><div class="card-b">
+      <p style="margin-top:0;color:var(--muted)">Your reviews, replies, and notes are scrambled with your password before they're saved, so nobody can read them without it, even on this computer.</p>
+      <div class="row2">
+        <div class="field"><label class="fl">Lock automatically after</label><select class="f" data-set-num="lockAfter">${[[5, '5 minutes idle'], [15, '15 minutes idle'], [30, '30 minutes idle'], [60, '1 hour idle'], [240, '4 hours idle'], [0, 'Never (until the tab closes)']].map(([v, l]) => `<option value="${v}" ${+st.lockAfter === v ? 'selected' : ''}>${l}</option>`).join('')}</select><small>It always locks when the browser tab is closed</small></div>
+        <div class="field"><label class="fl">&nbsp;</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="changePw">${ic('edit')}Change password</button><button class="btn" data-act="lock">${ic('lock')}Lock now</button></div></div>
+      </div>
+      <p style="color:var(--faint);font-size:12px;margin:0">If the password is forgotten it can't be recovered. Keep a backup file (below) somewhere safe; it can be restored after setting a new password.</p>
     </div></div>
 
     <div class="card"><div class="card-h"><h2>Keyboard shortcuts</h2></div><div class="card-b" style="display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center">
@@ -906,6 +980,7 @@ function openReview(id) {
   render();
 }
 document.addEventListener('click', async e => {
+  if (!S) return;
   const t = e.target;
   const el = s => t.closest(s);
   let x;
@@ -941,13 +1016,16 @@ document.addEventListener('click', async e => {
     case 'editReply': r.draft = r.reply.text; r.reply = null; save(); render(); $('#reply')?.focus(); toast(r.gname && S.settings.location ? 'Edit and post again to update it on Google' : 'Edit your reply and save it again'); break;
     case 'delReply': await deleteReply(r); break;
     case 'addNote': addNote(); break;
+    case 'lock': lockNow(); break;
+    case 'snapshot': importSnapshot(true); break;
+    case 'changePw': changePwForm(); break;
     case 'connect': connectFlow(); break;
     case 'disconnect': if (confirm('Disconnect Google? Your reviews and replies stay here.')) { Object.assign(S.settings, {account:'', location:'', locationTitle:''}); G.token = null; save(true); render(); toast('Disconnected'); } break;
     case 'notify':
       if (S.settings.notify && Notification.permission === 'granted') { S.settings.notify = false; }
       else if ('Notification' in window) { const p = await Notification.requestPermission(); S.settings.notify = p === 'granted'; if (p !== 'granted') toast('Alerts are blocked in your browser settings', true); }
       save(true); render(); break;
-    case 'exportJson': download(`reviews-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(S, null, 2), 'application/json'); toast('Backup downloaded'); break;
+    case 'exportJson': download(`reviews-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(S, null, 2), 'application/json'); toast('Backup downloaded. The file is not password protected, so keep it somewhere safe'); break;
     case 'importJson': pickFile('.json,application/json', txt => {
       try { const d = JSON.parse(txt); if (!Array.isArray(d.reviews)) throw 0; if (!confirm(`Restore this backup with ${d.reviews.length} reviews? It replaces what's here now.`)) return; S = d; S.settings = Object.assign(seed().settings, S.settings || {}); S.activity = S.activity || []; save(true); render(); toast('Backup restored'); }
       catch (err) { toast("That file isn't a Review Manager backup", true); }
@@ -989,6 +1067,7 @@ function addNote() {
   const r = byId(U.sel); r.notes.push({text:v, t:nowISO(), by:S.settings.me}); save(); render(); setTimeout(() => $('#noteIn')?.focus());
 }
 document.addEventListener('change', e => {
+  if (!S) return;
   const t = e.target, r = byId(U.sel);
   if (t.dataset.filter) { U[t.dataset.filter] = t.value; U.sel = null; render(); }
   else if (t.hasAttribute('data-act-assign')) { r.assignee = t.value; if (t.value) log(`${r.author}'s review assigned to ${t.value}`); save(); render(); toast(t.value ? 'Assigned to ' + t.value : 'Unassigned'); }
@@ -1002,11 +1081,13 @@ document.addEventListener('change', e => {
   else if (t.dataset.setList) { const v = t.value.split(',').map(s => s.trim()).filter(Boolean); if (!v.length) return; S.settings[t.dataset.setList] = v; if (t.dataset.setList === 'team' && !v.includes(S.settings.me)) S.settings.me = v[0]; save(); render(); toast('Saved'); }
 });
 document.addEventListener('input', e => {
+  if (!S) return;
   const t = e.target;
   if (t.id === 'q') { U.q = t.value; const pos = t.selectionStart; U.sel = null; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
   if (t.id === 'reply') { const r = byId(U.sel); r.draft = t.value; save(); $('#chars').textContent = t.value.length + ' / 4096'; $('#chars').style.color = t.value.length > 4096 ? 'var(--red)' : ''; }
 });
 document.addEventListener('keydown', e => {
+  if (!S) return;
   const t = e.target, typing = /INPUT|TEXTAREA|SELECT/.test(t.tagName);
   if (e.key === 'Escape') { if ($('#modalRoot').innerHTML) closeModal(); else if (typing) t.blur(); return; }
   if (t.id === 'addTag' && e.key === 'Enter') { const v = t.value.trim().toLowerCase(); const r = byId(U.sel); if (v && !r.tags.includes(v)) { r.tags.push(v); save(); render(); setTimeout(() => $('#addTag')?.focus()); } return; }
@@ -1023,11 +1104,179 @@ document.addEventListener('keydown', e => {
   else if (k === 'f' && r) { r.flagged = !r.flagged; save(); render(); }
   else if (k === 'e' && r) { r.archived = !r.archived; save(); toast(r.archived ? 'Archived' : 'Restored'); const nx = list[i + 1] || list[i - 1]; U.sel = nx && nx !== r ? nx.id : null; render(); }
 });
-window.addEventListener('storage', e => { if (e.key === KEY) { try { S = JSON.parse(e.newValue); render(); } catch (err) {} } });
+// another tab saved changes: load them (if the password changed there, this tab locks)
+window.addEventListener('storage', e => {
+  if (e.key !== ENC_KEY || !CK || !e.newValue) return;
+  decryptBlob(JSON.parse(e.newValue), CK).then(d => { S = normalize(d); render(); }).catch(() => { sessionStorage.removeItem(SESS_KEY); location.reload(); });
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && CK) save(true); });
 
-render();
-// load Google sign-in ahead of time so the sign-in pop-up isn't blocked
-if (S.settings.clientId) loadGIS().catch(() => {});
+/* ============ password strength ============ */
+function strength(pw) {
+  let s = 0;
+  if (pw.length >= 8) s++; if (pw.length >= 12) s++;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++; if (/\d/.test(pw)) s++; if (/[^A-Za-z0-9]/.test(pw)) s++;
+  if (/^(password|12345678|qwerty|letmein)/i.test(pw)) s = 0;
+  return Math.min(4, s);
+}
+const STR = [['Too weak', '#c2271d'], ['Weak', '#c2271d'], ['Okay', '#b45309'], ['Good', '#15803d'], ['Strong', '#15803d']];
+function pwRules(a, b) {
+  if (a.length < 8) return 'Use at least 8 characters';
+  if (strength(a) < 2) return 'Make it harder to guess: mix in numbers, capitals, or symbols';
+  if (a !== b) return "The two passwords don't match";
+  return '';
+}
+
+function changePwForm() {
+  modal('Change password', `
+    <div class="field"><label class="fl">Current password</label><input class="f" type="password" id="cp0" autocomplete="current-password" style="width:100%"></div>
+    <div class="field"><label class="fl">New password</label><input class="f" type="password" id="cp1" autocomplete="new-password" style="width:100%"><small>At least 8 characters. A short phrase works well, like <i>Hershey-Pipes-1992</i></small></div>
+    <div class="field" style="margin:0"><label class="fl">New password again</label><input class="f" type="password" id="cp2" autocomplete="new-password" style="width:100%"></div>
+    <div class="lock-err" id="cpErr" style="text-align:left"></div>`,
+  root => {
+    const err = $('#cpErr', root), ok = root.querySelector('[data-ok]');
+    const [p0, p1, p2] = ['#cp0', '#cp1', '#cp2'].map(s => $(s, root).value);
+    const rule = pwRules(p1, p2); if (rule) { err.textContent = rule; return false; }
+    ok.disabled = true; err.className = 'lock-err ok'; err.textContent = 'Checking…';
+    (async () => {
+      try {
+        const blob = JSON.parse(localStorage.getItem(ENC_KEY));
+        await decryptBlob(blob, await deriveKey(p0, blob.salt, blob.iter));
+      } catch (x) { err.className = 'lock-err'; err.textContent = 'Current password is wrong'; ok.disabled = false; return; }
+      META = {salt:b64(crypto.getRandomValues(new Uint8Array(16))), iter:ITER};
+      CK = await deriveKey(p1, META.salt, META.iter);
+      await encryptState(); await rememberSession();
+      log('Password changed'); closeModal(); render(); toast('Password changed');
+    })();
+    return false;
+  }, 'Change password');
+}
+
+/* ============ lock screen + start-up ============ */
+let idleAt = Date.now();
+['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, () => { idleAt = Date.now(); }, {passive:true}));
+setInterval(() => { if (S && +S.settings.lockAfter && Date.now() - idleAt > S.settings.lockAfter * 60000) lockNow(); }, 20000);
+
+/* ============ import every existing Google review ============
+   google-reviews.json is a copy of all reviews on the Google listing (taken Dec 10, 2026).
+   Google only shows "2 years ago" style dates, so those dates are approximate. */
+const normTxt = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+const words = s => new Set(String(s || '').toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9]+/).filter(w => w.length > 2));
+function similar(a, b) { const A = words(a), B = words(b); if (!A.size || !B.size) return 0; let n = 0; A.forEach(w => { if (B.has(w)) n++; }); return n / Math.min(A.size, B.size); }
+function sameName(short, full) {
+  const s = String(short).trim().split(/\s+/), f = String(full).trim().split(/\s+/);
+  if (s[0].toLowerCase() !== f[0].toLowerCase()) return false;
+  if (s.length < 2 || f.length < 2) return true;
+  return f[f.length - 1][0].toLowerCase() === s[s.length - 1][0].toLowerCase();
+}
+async function importSnapshot(manual) {
+  try {
+    const arr = await fetch('google-reviews.json', {cache:'no-store'}).then(r => { if (!r.ok) throw 0; return r.json(); });
+    let added = 0, updated = 0;
+    for (const g of arr) {
+      const fields = {author:g.a, rating:g.s, text:g.t || '', date:g.d ? g.d + 'T12:00:00.000Z' : null, approx:true};
+      const reply = g.r !== null && g.r !== undefined ? {text:g.r, date:g.rd ? g.rd + 'T12:00:00.000Z' : null, posted:true, by:'Google'} : null;
+      const key = normTxt(fields.text).slice(0, 40);
+      let r = S.reviews.find(x => x.source === 'Google' && x.author === g.a && normTxt(x.text).slice(0, 40) === key)
+        || S.reviews.find(x => x.source === 'Google' && !x.gname && !x.approx && !x.date && sameName(x.author, g.a) && similar(x.text, fields.text) >= 0.5);
+      if (r) {
+        const hadDate = r.date && !r.approx;
+        // copies from the website get Google's real name, wording, and date
+        Object.assign(r, {author:fields.author, rating:fields.rating}, hadDate ? {} : {date:fields.date, approx:true, text:fields.text || r.text});
+        if (reply && !r.reply) { r.reply = reply; r.draft = ''; r.read = true; }
+        updated++;
+      } else {
+        S.reviews.push(mkReview(Object.assign(fields, {source:'Google', reply, read:!!reply})));
+        added++;
+      }
+    }
+    // website copies with no Google match (the customer probably edited their review): file them away
+    S.reviews.filter(x => x.tags.includes('website') && !x.approx && !x.gname && !x.reply && !x.archived).forEach(x => {
+      x.archived = true;
+      x.notes.push({text:"This review came from the website, but the same wording isn't on Google anymore (the customer may have edited it). Archived so it doesn't sit in the inbox.", t:nowISO(), by:'Review Manager'});
+    });
+    S.settings.snapshot = nowISO();
+    log(`${added} Google reviews imported${updated ? `, ${updated} matched to ones already here` : ''}`);
+    await save(true); render();
+    toast(added ? `${added} Google reviews added. ${S.reviews.filter(needsReply).length} still need a reply` : 'All Google reviews are already here');
+  } catch (e) { if (manual) toast('Could not load the Google reviews file', true); }
+}
+
+function startApp(data) {
+  S = normalize(data);
+  $('#lock').hidden = true; document.body.classList.remove('locked');
+  render();
+  if (!S.settings.snapshot) importSnapshot(false);
+  if (S.settings.clientId) loadGIS().catch(() => {}); // so the Google sign-in pop-up isn't blocked later
+}
+function showLock(mode) {
+  document.body.classList.add('locked');
+  const L = $('#lock'); L.hidden = false;
+  const p1 = $('#pw1'), p2 = $('#pw2'), err = $('#lockErr'), btn = $('#lockBtn'), meter = $('#meter');
+  const setup = mode === 'setup';
+  $('#lockTitle').textContent = setup ? 'Create a password' : 'Welcome back';
+  $('#lockSub').textContent = setup ? 'Choose a password to protect your reviews. You will enter it each time you open the Review Manager.' : 'Enter your password to open the Review Manager.';
+  p1.placeholder = setup ? 'New password (8+ characters)' : 'Password';
+  p1.autocomplete = setup ? 'new-password' : 'current-password';
+  $('#pw2wrap').hidden = !setup; meter.hidden = !setup;
+  btn.textContent = setup ? 'Create password & continue' : 'Unlock';
+  $('#lockFoot').innerHTML = setup ? 'Write it down somewhere safe. It cannot be recovered if it is forgotten.' : '<a href="#" id="forgot">Forgot password?</a>';
+  setTimeout(() => p1.focus(), 50);
+  p1.oninput = () => { if (!setup) return; const s = strength(p1.value); meter.firstElementChild.style.width = (p1.value ? (s + 1) * 20 : 0) + '%'; meter.firstElementChild.style.background = STR[s][1]; err.className = 'lock-err ok'; err.textContent = p1.value ? 'Strength: ' + STR[s][0] : ''; };
+  L.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { const i = $('#' + b.dataset.show); i.type = i.type === 'password' ? 'text' : 'password'; p2.type = i.type; });
+  const forgot = $('#forgot');
+  if (forgot) forgot.onclick = e => {
+    e.preventDefault();
+    if (confirm("Without the password, the saved reviews can't be opened. You can erase them and start over with a new password, then restore a backup file if you have one.\n\nErase this device's Review Manager data?") && confirm('Are you sure? This cannot be undone.')) {
+      localStorage.removeItem(ENC_KEY); localStorage.removeItem(KEY); sessionStorage.removeItem(SESS_KEY); location.reload();
+    }
+  };
+  let fails = 0, waitUntil = 0;
+  $('#lockForm').onsubmit = async e => {
+    e.preventDefault();
+    err.className = 'lock-err';
+    if (setup) {
+      const rule = pwRules(p1.value, p2.value); if (rule) { err.textContent = rule; return; }
+      btn.disabled = true; btn.textContent = 'Securing your data…';
+      let existing = null; try { existing = JSON.parse(localStorage.getItem(KEY)); } catch (x) {}
+      META = {salt:b64(crypto.getRandomValues(new Uint8Array(16))), iter:ITER};
+      CK = await deriveKey(p1.value, META.salt, META.iter);
+      S = normalize(existing); log('Password protection turned on');
+      await encryptState(); await rememberSession();
+      localStorage.removeItem(KEY); // remove the old unprotected copy
+      p1.value = p2.value = ''; startApp(S); toast('Password set. Your reviews are now protected');
+      return;
+    }
+    if (Date.now() < waitUntil) { err.textContent = `Too many tries. Wait ${Math.ceil((waitUntil - Date.now()) / 1000)} seconds.`; return; }
+    btn.disabled = true; btn.textContent = 'Unlocking…';
+    try {
+      const blob = JSON.parse(localStorage.getItem(ENC_KEY));
+      const key = await deriveKey(p1.value, blob.salt, blob.iter);
+      const data = await decryptBlob(blob, key);
+      CK = key; META = {salt:blob.salt, iter:blob.iter}; await rememberSession();
+      p1.value = ''; startApp(data);
+    } catch (x) {
+      fails++; p1.select();
+      if (fails >= 5) { waitUntil = Date.now() + 30000; fails = 0; err.textContent = 'Wrong password. Too many tries, wait 30 seconds.'; }
+      else err.textContent = 'Wrong password. Try again.';
+    }
+    btn.disabled = false; btn.textContent = 'Unlock';
+  };
+}
+(async function boot() {
+  if (!window.crypto?.subtle) { document.body.innerHTML = '<p style="padding:40px;font:16px Inter,sans-serif">This browser can\'t open the Review Manager securely. Please use an up-to-date Chrome, Edge, Safari, or Firefox.</p>'; return; }
+  let blob = null; try { blob = JSON.parse(localStorage.getItem(ENC_KEY)); } catch (x) {}
+  if (!blob) return showLock('setup');
+  const sk = sessionStorage.getItem(SESS_KEY);
+  if (sk) {
+    try {
+      const key = await crypto.subtle.importKey('raw', unb64(sk), {name:'AES-GCM'}, true, ['encrypt', 'decrypt']);
+      const data = await decryptBlob(blob, key);
+      CK = key; META = {salt:blob.salt, iter:blob.iter}; return startApp(data);
+    } catch (x) { sessionStorage.removeItem(SESS_KEY); }
+  }
+  showLock('unlock');
+})();
 </script>
 </body>
 </html>
