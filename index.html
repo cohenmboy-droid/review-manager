@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Review Manager | Mike Leonard's Plumbing</title>
 <link rel="icon" href="logo.png">
+<script src="/hub/auth.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -381,15 +382,23 @@ function normalize(d) {
   d.settings = Object.assign(seed().settings, d.settings || {}); d.activity = d.activity || []; d.templates = d.templates || [];
   return d;
 }
+// MODE 'google': the shared Google sign-in (hub/auth.js) guards the page and data is saved as-is.
+// MODE 'password': the older password screen with encrypted data (used if Google sign-in isn't set up).
+let MODE = 'password';
 let saveT;
 function save(now) {
   clearTimeout(saveT);
-  const w = () => CK && S ? encryptState().catch(() => toast('Could not save: browser storage is full', true)) : Promise.resolve();
+  const w = () => {
+    if (!S) return Promise.resolve();
+    if (MODE === 'google') { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save: browser storage is full', true); } return Promise.resolve(); }
+    return CK ? encryptState().catch(() => toast('Could not save: browser storage is full', true)) : Promise.resolve();
+  };
   if (now) return w();
   saveT = setTimeout(w, 250);
 }
 async function lockNow() {
   clearTimeout(saveT); await save(true);
+  if (MODE === 'google') return MLAuth.signOut();
   sessionStorage.removeItem(SESS_KEY); location.reload();
 }
 function log(msg) { S.activity.unshift({t:nowISO(), msg}); S.activity = S.activity.slice(0, 80); }
@@ -861,14 +870,20 @@ function renderSettings() {
       <button class="btn danger" data-act="reset">${ic('trash')}Erase everything and start over</button>
     </div></div>
 
-    <div class="card"><div class="card-h"><h2>Password &amp; security</h2><span class="sp"></span><span class="pill done">${ic('lock')}Encrypted</span></div><div class="card-b">
+    ${MODE === 'google' ? `<div class="card"><div class="card-h"><h2>Sign-in &amp; security</h2><span class="sp"></span><span class="pill done">${ic('lock')}Google sign-in</span></div><div class="card-b">
+      <p style="margin-top:0;color:var(--muted)">Signed in as <b>${esc(MLAuth.user.name)}</b> (${esc(MLAuth.user.email)}). Only approved Mike Leonard's Google accounts can open the Review Manager and the Team Hub. One sign-in covers both.</p>
+      <div class="row2">
+        <div class="field"><label class="fl">Sign out automatically after</label><select class="f" data-set-num="lockAfter">${[[15, '15 minutes idle'], [30, '30 minutes idle'], [60, '1 hour idle'], [240, '4 hours idle'], [0, 'Never (12 hours max)']].map(([v, l]) => `<option value="${v}" ${+st.lockAfter === v ? 'selected' : ''}>${l}</option>`).join('')}</select><small>Sign-ins always expire after 12 hours</small></div>
+        <div class="field"><label class="fl">&nbsp;</label><button class="btn" data-act="lock">${ic('lock')}Sign out</button></div>
+      </div>
+    </div></div>` : `<div class="card"><div class="card-h"><h2>Password &amp; security</h2><span class="sp"></span><span class="pill done">${ic('lock')}Encrypted</span></div><div class="card-b">
       <p style="margin-top:0;color:var(--muted)">Your reviews, replies, and notes are scrambled with your password before they're saved, so nobody can read them without it, even on this computer.</p>
       <div class="row2">
         <div class="field"><label class="fl">Lock automatically after</label><select class="f" data-set-num="lockAfter">${[[5, '5 minutes idle'], [15, '15 minutes idle'], [30, '30 minutes idle'], [60, '1 hour idle'], [240, '4 hours idle'], [0, 'Never (until the tab closes)']].map(([v, l]) => `<option value="${v}" ${+st.lockAfter === v ? 'selected' : ''}>${l}</option>`).join('')}</select><small>It always locks when the browser tab is closed</small></div>
         <div class="field"><label class="fl">&nbsp;</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="changePw">${ic('edit')}Change password</button><button class="btn" data-act="lock">${ic('lock')}Lock now</button></div></div>
       </div>
       <p style="color:var(--faint);font-size:12px;margin:0">If the password is forgotten it can't be recovered. Keep a backup file (below) somewhere safe; it can be restored after setting a new password.</p>
-    </div></div>
+    </div></div>`}
 
     <div class="card"><div class="card-h"><h2>Keyboard shortcuts</h2></div><div class="card-b" style="display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center">
       <span class="kbd">/</span><span>Search reviews</span><span class="kbd">J</span><span>Next review</span><span class="kbd">K</span><span>Previous review</span>
@@ -1106,6 +1121,7 @@ document.addEventListener('keydown', e => {
 });
 // another tab saved changes: load them (if the password changed there, this tab locks)
 window.addEventListener('storage', e => {
+  if (MODE === 'google') { if (e.key === KEY && e.newValue && S) { try { S = normalize(JSON.parse(e.newValue)); render(); } catch (x) {} } return; }
   if (e.key !== ENC_KEY || !CK || !e.newValue) return;
   decryptBlob(JSON.parse(e.newValue), CK).then(d => { S = normalize(d); render(); }).catch(() => { sessionStorage.removeItem(SESS_KEY); location.reload(); });
 });
@@ -1204,6 +1220,14 @@ async function importSnapshot(manual) {
 
 function startApp(data) {
   S = normalize(data);
+  if (MODE === 'google') {
+    const u = MLAuth.user;
+    if (S.settings.team.includes(u.first)) S.settings.me = u.first;
+    if (!S.settings.clientId) S.settings.clientId = MLAuth.clientId; // same key works for connecting Google reviews
+    const b = $('.lockbtn'); b.innerHTML = `${ic('user')}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left">${esc(u.name)}</span><span style="font-size:12px;opacity:.8">Sign out</span>`;
+    b.title = 'Signed in as ' + u.email;
+    save(true);
+  }
   $('#lock').hidden = true; document.body.classList.remove('locked');
   render();
   if (!S.settings.snapshot) importSnapshot(false);
@@ -1214,13 +1238,16 @@ function showLock(mode) {
   const L = $('#lock'); L.hidden = false;
   const p1 = $('#pw1'), p2 = $('#pw2'), err = $('#lockErr'), btn = $('#lockBtn'), meter = $('#meter');
   const setup = mode === 'setup';
-  $('#lockTitle').textContent = setup ? 'Create a password' : 'Welcome back';
-  $('#lockSub').textContent = setup ? 'Choose a password to protect your reviews. You will enter it each time you open the Review Manager.' : 'Enter your password to open the Review Manager.';
+  const migrate = mode === 'migrate';
+  $('#lockTitle').textContent = setup ? 'Create a password' : migrate ? 'One last time' : 'Welcome back';
+  $('#lockSub').textContent = setup ? 'Choose a password to protect your reviews. You will enter it each time you open the Review Manager.'
+    : migrate ? "You now sign in with Google. Enter your old Review Manager password once to move your saved replies and notes over. You won't need it again."
+    : 'Enter your password to open the Review Manager.';
   p1.placeholder = setup ? 'New password (8+ characters)' : 'Password';
   p1.autocomplete = setup ? 'new-password' : 'current-password';
   $('#pw2wrap').hidden = !setup; meter.hidden = !setup;
-  btn.textContent = setup ? 'Create password & continue' : 'Unlock';
-  $('#lockFoot').innerHTML = setup ? 'Write it down somewhere safe. It cannot be recovered if it is forgotten.' : '<a href="#" id="forgot">Forgot password?</a>';
+  btn.textContent = setup ? 'Create password & continue' : migrate ? 'Move my data' : 'Unlock';
+  $('#lockFoot').innerHTML = setup ? 'Write it down somewhere safe. It cannot be recovered if it is forgotten.' : migrate ? "<a href=\"#\" id=\"forgot\">Don't remember it? Start fresh</a>" : '<a href="#" id="forgot">Forgot password?</a>';
   setTimeout(() => p1.focus(), 50);
   p1.oninput = () => { if (!setup) return; const s = strength(p1.value); meter.firstElementChild.style.width = (p1.value ? (s + 1) * 20 : 0) + '%'; meter.firstElementChild.style.background = STR[s][1]; err.className = 'lock-err ok'; err.textContent = p1.value ? 'Strength: ' + STR[s][0] : ''; };
   L.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { const i = $('#' + b.dataset.show); i.type = i.type === 'password' ? 'text' : 'password'; p2.type = i.type; });
@@ -1253,8 +1280,15 @@ function showLock(mode) {
       const blob = JSON.parse(localStorage.getItem(ENC_KEY));
       const key = await deriveKey(p1.value, blob.salt, blob.iter);
       const data = await decryptBlob(blob, key);
+      p1.value = '';
+      if (migrate) {
+        S = normalize(data); log('Switched to Google sign-in'); await save(true);
+        localStorage.removeItem(ENC_KEY); sessionStorage.removeItem(SESS_KEY);
+        startApp(S); toast('All set. From now on just sign in with Google');
+        return;
+      }
       CK = key; META = {salt:blob.salt, iter:blob.iter}; await rememberSession();
-      p1.value = ''; startApp(data);
+      startApp(data);
     } catch (x) {
       fails++; p1.select();
       if (fails >= 5) { waitUntil = Date.now() + 30000; fails = 0; err.textContent = 'Wrong password. Too many tries, wait 30 seconds.'; }
@@ -1266,6 +1300,13 @@ function showLock(mode) {
 (async function boot() {
   if (!window.crypto?.subtle) { document.body.innerHTML = '<p style="padding:40px;font:16px Inter,sans-serif">This browser can\'t open the Review Manager securely. Please use an up-to-date Chrome, Edge, Safari, or Firefox.</p>'; return; }
   let blob = null; try { blob = JSON.parse(localStorage.getItem(ENC_KEY)); } catch (x) {}
+  if (window.MLAuth && MLAuth.enabled) {
+    await MLAuth.ready; // auth.js keeps the page hidden until an approved Google account signs in
+    MODE = 'google';
+    if (blob) return showLock('migrate'); // data from the password days: unlock it once to move it over
+    let data = null; try { data = JSON.parse(localStorage.getItem(KEY)); } catch (x) {}
+    return startApp(data);
+  }
   if (!blob) return showLock('setup');
   const sk = sessionStorage.getItem(SESS_KEY);
   if (sk) {
