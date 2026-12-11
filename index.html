@@ -214,6 +214,14 @@ body.locked .app{display:none}
 .lockbtn{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:8px 10px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:none;color:#cfd8e6;cursor:pointer;font-weight:500}
 .lockbtn:hover{background:var(--nav2);color:#fff}
 .lockbtn svg.i{width:16px;height:16px}
+.hubback{display:flex;align-items:center;gap:8px;margin:12px 12px 0;padding:9px 12px;border:1px solid rgba(255,255,255,.14);border-radius:9px;color:#fff;text-decoration:none;font-weight:600;font-size:13.5px;background:rgba(255,255,255,.04)}
+.hubback:hover{background:var(--nav2)}
+.hubback svg.i{width:16px;height:16px}
+@media (max-width:900px){
+  .hubback{flex-direction:column;justify-content:center;gap:2px;margin:6px 0 6px 6px;padding:7px 10px;border:0;background:none;font-size:10.5px;font-weight:500;color:#cfd8e6}
+  .hubback span{white-space:nowrap}
+}
+
 @media (max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
 @media (max-width:900px){
   .app{grid-template-columns:1fr}
@@ -271,6 +279,7 @@ body.locked .app{display:none}
 <div class="app">
   <aside class="side">
     <div class="brand"><span class="logo"><img src="logo.png" alt=""></span><div><b>Review Manager</b><small>Mike Leonard's Plumbing</small></div></div>
+    <a class="hubback" href="https://mike-leonards-team-hub.web.app/" title="Back to the Manager Hub"><svg class="i"><use href="#i-left"/></svg><span>Back to hub</span></a>
     <nav class="nav" id="nav"></nav>
     <div class="side-foot"><div class="conn"><span class="dot" id="connDot"></span><span id="connTxt">Google not connected</span></div><button class="lockbtn" data-act="lock"><svg class="i"><use href="#i-lock"/></svg>Lock</button></div>
   </aside>
